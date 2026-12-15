@@ -10,33 +10,102 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as Day1RouteImport } from './routes/day-1'
+import { Route as Day2RouteImport } from './routes/day-2'
+import { Route as Day3RouteImport } from './routes/day-3'
+import { Route as Day4RouteImport } from './routes/day-4'
+import { Route as Day5RouteImport } from './routes/day-5'
+import { Route as Day6RouteImport } from './routes/day-6'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Day1Route = Day1RouteImport.update({
+  id: '/day-1',
+  path: '/day-1',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Day2Route = Day2RouteImport.update({
+  id: '/day-2',
+  path: '/day-2',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Day3Route = Day3RouteImport.update({
+  id: '/day-3',
+  path: '/day-3',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Day4Route = Day4RouteImport.update({
+  id: '/day-4',
+  path: '/day-4',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Day5Route = Day5RouteImport.update({
+  id: '/day-5',
+  path: '/day-5',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Day6Route = Day6RouteImport.update({
+  id: '/day-6',
+  path: '/day-6',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/day-1': typeof Day1Route
+  '/day-2': typeof Day2Route
+  '/day-3': typeof Day3Route
+  '/day-4': typeof Day4Route
+  '/day-5': typeof Day5Route
+  '/day-6': typeof Day6Route
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/day-1': typeof Day1Route
+  '/day-2': typeof Day2Route
+  '/day-3': typeof Day3Route
+  '/day-4': typeof Day4Route
+  '/day-5': typeof Day5Route
+  '/day-6': typeof Day6Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/day-1': typeof Day1Route
+  '/day-2': typeof Day2Route
+  '/day-3': typeof Day3Route
+  '/day-4': typeof Day4Route
+  '/day-5': typeof Day5Route
+  '/day-6': typeof Day6Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    '/' | '/day-1' | '/day-2' | '/day-3' | '/day-4' | '/day-5' | '/day-6'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/day-1' | '/day-2' | '/day-3' | '/day-4' | '/day-5' | '/day-6'
+  id:
+    | '__root__'
+    | '/'
+    | '/day-1'
+    | '/day-2'
+    | '/day-3'
+    | '/day-4'
+    | '/day-5'
+    | '/day-6'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  Day1Route: typeof Day1Route
+  Day2Route: typeof Day2Route
+  Day3Route: typeof Day3Route
+  Day4Route: typeof Day4Route
+  Day5Route: typeof Day5Route
+  Day6Route: typeof Day6Route
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +117,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/day-1': {
+      id: '/day-1'
+      path: '/day-1'
+      fullPath: '/day-1'
+      preLoaderRoute: typeof Day1RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/day-2': {
+      id: '/day-2'
+      path: '/day-2'
+      fullPath: '/day-2'
+      preLoaderRoute: typeof Day2RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/day-3': {
+      id: '/day-3'
+      path: '/day-3'
+      fullPath: '/day-3'
+      preLoaderRoute: typeof Day3RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/day-4': {
+      id: '/day-4'
+      path: '/day-4'
+      fullPath: '/day-4'
+      preLoaderRoute: typeof Day4RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/day-5': {
+      id: '/day-5'
+      path: '/day-5'
+      fullPath: '/day-5'
+      preLoaderRoute: typeof Day5RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/day-6': {
+      id: '/day-6'
+      path: '/day-6'
+      fullPath: '/day-6'
+      preLoaderRoute: typeof Day6RouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  Day1Route: Day1Route,
+  Day2Route: Day2Route,
+  Day3Route: Day3Route,
+  Day4Route: Day4Route,
+  Day5Route: Day5Route,
+  Day6Route: Day6Route,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

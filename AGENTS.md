@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Presentation architecture
+- Keep each daily deck in `src/decks/day-N.tsx` and import only that deck from its matching explicit route; student navigation must never cross deck boundaries.
+- `src/presentation/Presentation.tsx` owns shared controls, keyboard/swipe, fullscreen, overview and print; new day content must not duplicate the engine.
+- Register slides with stable content IDs, not positional IDs; validated `?slide=<id>` is the source of navigation state and uses replacement history to preserve refresh without history spam.
+- All slide contexts use `ScaledSlide` and `SlideLayout` at 1920×1080; edit the shared `--slide-*` typography and semantic palette in `src/styles.css` to restyle consistently.
+- New lesson components wrap `SlideLayout`; use semantic projected typography and shared code/column/panel primitives, not normal application text sizes.
+- `?print=true` renders only the current day's deck and waits for fonts/images before invoking browser print; do not add an all-days export or student course dashboard.
