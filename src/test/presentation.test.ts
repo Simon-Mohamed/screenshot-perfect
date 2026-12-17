@@ -29,7 +29,7 @@ describe('Independent daily decks', () => {
   }
   it('Changing another day’s slide count does not change Day 1 bounds', () => {
     const extended = [...day2Deck.slides, { ...day2Deck.slides[0]!, id: 'day-2-extra' }];
-    expect(nextIndex(0, day1Deck.slides.length, 'last')).toBe(2);
+    expect(nextIndex(0, day1Deck.slides.length, 'last')).toBe(day1Deck.slides.length - 1);
     expect(nextIndex(0, extended.length, 'last')).toBe(3);
   });
   it('Accepts independent print mode and rejects malformed slide coordinates', () => {
