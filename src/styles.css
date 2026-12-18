@@ -461,5 +461,36 @@ kbd { font: 10px var(--font-mono); border: 1px solid var(--chrome-border); borde
 .ls-panel.is-ink .ls-mini b { color: var(--primary-soft); }
 .ls-mini .ls-arrow { color: inherit; opacity: .6; }
 
+/* Day 2 additions (new classes only; nothing above is modified) */
+.ls-callout { position: relative; border-left: 8px solid var(--primary); background: color-mix(in oklab, var(--primary-soft) 55%, transparent); border-radius: 8px 28px 28px 8px; padding: 34px 38px 20px; font-size: 30px; line-height: 1.35; }
+.ls-callout > div { color: var(--foreground); }
+.ls-callout code { font-family: var(--font-mono); color: var(--primary-deep); font-weight: 600; }
+.ls-callout-tag { position: absolute; top: -17px; left: 30px; font: 600 18px/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; padding: 8px 16px; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); }
+.ls-callout.is-mistake { border-left-color: var(--ink); background: color-mix(in oklab, var(--ink) 7%, transparent); }
+.ls-callout.is-mistake .ls-callout-tag { background: var(--ink); color: var(--ink-foreground); }
+.ls-callout.is-tip { background: transparent; border: 3px dashed color-mix(in oklab, var(--primary) 55%, transparent); border-left-width: 8px; }
+.ls-callout.is-challenge, .ls-callout.is-predict { background: var(--gradient-red); color: var(--primary-foreground); border-left-color: var(--ink); }
+.ls-callout.is-challenge > div, .ls-callout.is-predict > div { color: var(--primary-foreground); }
+.ls-callout.is-challenge code, .ls-callout.is-predict code { color: var(--primary-foreground); }
+.ls-callout.is-challenge .ls-callout-tag, .ls-callout.is-predict .ls-callout-tag { background: var(--ink); color: var(--ink-foreground); }
+.ls-cells { display: flex; gap: 10px; justify-content: center; }
+.ls-cell { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.ls-cell-n { font: 500 24px/1 var(--font-mono); color: var(--muted-foreground); height: 26px; }
+.ls-cell-ch { display: grid; place-items: center; min-width: 96px; height: 104px; padding: 0 12px; border: 3px solid var(--ink); border-radius: 18px; background: var(--card); font: 700 46px var(--font-mono); white-space: pre; }
+.ls-cell.is-on .ls-cell-ch { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-deep); }
+.ls-cell-i { font: 700 28px/1 var(--font-mono); color: var(--primary); }
+.ls-cells.is-compact .ls-cell-ch { height: 74px; min-width: 80px; font-size: 38px; }
+.ls-cells.is-compact .ls-cell-n { height: 22px; font-size: 20px; }
+.ls-cells.is-compact .ls-cell-i { font-size: 24px; }
+.ls-var { display: inline-flex; flex-direction: column; gap: 6px; border: 3px solid var(--ink); border-radius: 20px; padding: 14px 26px; background: var(--card); font: 600 36px var(--font-mono); }
+.ls-var small { font: 600 20px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--primary); }
+.ls-var.is-heap { border-style: dashed; border-color: var(--primary); background: var(--primary-soft); color: var(--primary-deep); }
+.ls-mem { display: grid; grid-template-columns: auto 80px auto; align-items: center; gap: 12px 10px; justify-content: start; }
+.ls-mem .ls-arrow { font-size: 44px; }
+
+.ls-ledger.is-wide .ls-ledger-row { grid-template-columns: minmax(0, 1fr) 60px 340px 150px minmax(0, 1.1fr); }
+.ls-callout { margin-top: 14px; }
+.ls-mem { grid-template-columns: auto 150px auto; }
+.ls-mem .ls-arrow { font-size: 32px; white-space: nowrap; text-align: center; }
 /* Code must show exactly what the instructor types: no ligatures (>= == === etc.). Keep LAST: `font:` shorthands above would reset it. */
 .ls-body, .ls-body *, .ls-part-topics, .ls-part-topics * { font-variant-ligatures: none !important; font-feature-settings: "liga" 0, "calt" 0 !important; }
