@@ -136,9 +136,9 @@ export interface LedgerRow {
 }
 
 /** expression → console result, with the resulting type. */
-export function Ledger({ rows }: { rows: readonly LedgerRow[] }) {
+export function Ledger({ rows, wide = false }: { rows: readonly LedgerRow[]; wide?: boolean }) {
   return (
-    <div className="ls-ledger">
+    <div className={`ls-ledger ${wide ? "is-wide" : ""}`}>
       {rows.map((r) => (
         <div className="ls-ledger-row" key={r.expr}>
           <code className="ls-ledger-expr">{highlight(r.expr)}</code>
@@ -176,6 +176,56 @@ export function Trace({
         <span className="slide-kicker">Result</span>
         <code>{result}</code>
       </div>
+    </div>
+  );
+}
+
+export type CalloutKind = "predict" | "mistake" | "tip" | "challenge" | "check";
+const CALLOUT_LABEL: Record<CalloutKind, string> = {
+  predict: "Predict the output",
+  mistake: "Common mistake",
+  tip: "Good to know",
+  challenge: "Your turn",
+  check: "Quick check",
+};
+
+/** Teaching aids that are not lecture content: predictions, mistakes, tips, challenges. */
+export function Callout({ kind, children }: { kind: CalloutKind; children: ReactNode }) {
+  return (
+    <div className={`ls-callout is-${kind}`}>
+      <span className="ls-callout-tag">{CALLOUT_LABEL[kind]}</span>
+      <div>{children}</div>
+    </div>
+  );
+}
+
+/** A row of boxes (string characters or array items) with positive and optional negative indexes. */
+export function Cells({
+  items,
+  range,
+  marks = [],
+  negative = false,
+  compact = false,
+}: {
+  items: string[];
+  /** Highlight indexes from range[0] (included) up to range[1] (excluded). */
+  range?: [number, number];
+  marks?: number[];
+  negative?: boolean;
+  compact?: boolean;
+}) {
+  return (
+    <div className={`ls-cells ${compact ? "is-compact" : ""}`}>
+      {items.map((item, i) => {
+        const on = (range && i >= range[0] && i < range[1]) || marks.includes(i);
+        return (
+          <div className={`ls-cell ${on ? "is-on" : ""}`} key={i}>
+            <span className="ls-cell-n">{negative ? i - items.length : ""}</span>
+            <span className="ls-cell-ch">{item}</span>
+            <span className="ls-cell-i">{i}</span>
+          </div>
+        );
+      })}
     </div>
   );
 }
