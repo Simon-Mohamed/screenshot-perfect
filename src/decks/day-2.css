@@ -1,0 +1,142 @@
+/* Day 2 interactive widgets (.d2-*). Reuses the Day 1 widget kit (.d1-*) for cards, code and terminals. */
+.d2-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.d2-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.d2-grow {
+  flex: 1;
+  min-width: 0;
+}
+.d2-slider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.d2-slider b {
+  font-size: 30px;
+  min-width: 44px;
+}
+.d2-chars {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.d2-ch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 54px;
+  transition: transform 0.2s;
+}
+.d2-ch-c {
+  width: 54px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: var(--card);
+  font: 700 34px var(--font-mono);
+  transition:
+    background 0.25s,
+    color 0.25s,
+    transform 0.25s;
+}
+.d2-ch.is-on .d2-ch-c {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+  transform: translateY(-6px);
+}
+.d2-ch.is-mark .d2-ch-c {
+  outline: 4px solid var(--ink);
+  outline-offset: 3px;
+}
+.d2-ch-i {
+  font: 600 20px var(--font-mono);
+  color: var(--primary);
+  margin-top: 4px;
+}
+.d2-ch-n {
+  font: 600 16px var(--font-mono);
+  color: var(--muted-foreground);
+  height: 20px;
+}
+.d2-arr {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.d2-arr-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-height: 84px;
+  align-items: flex-end;
+}
+.d2-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: d1-pop 0.35s both;
+}
+.d2-chip code {
+  min-width: 62px;
+  padding: 10px 14px;
+  text-align: center;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: var(--card);
+  font: 700 30px var(--font-mono);
+}
+.d2-chip span {
+  font: 600 18px var(--font-mono);
+  color: var(--primary);
+  margin-top: 3px;
+}
+.d2-chip.is-hot code {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+.d2-result {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  padding: 10px 16px;
+  background: var(--card);
+  min-width: 190px;
+}
+.d2-result code {
+  font: 700 32px var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.d2-ghost {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+.d2-chars *,
+.d2-arr *,
+.d2-result * {
+  font-variant-ligatures: none;
+}
+.d2-bare {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.d2-col > .d1-seg {
+  align-self: flex-start;
+}
