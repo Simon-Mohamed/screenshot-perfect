@@ -85,11 +85,13 @@ export function Chars({
   on = [],
   mark,
   neg = false,
+  onPick,
 }: {
   text: string;
   on?: readonly number[];
   mark?: number | undefined;
   neg?: boolean;
+  onPick?: (i: number) => void;
 }) {
   return (
     <div className="d2-chars">
@@ -97,6 +99,8 @@ export function Chars({
         <div
           key={i}
           className={`d2-ch ${on.includes(i) ? "is-on" : ""} ${mark === i ? "is-mark" : ""}`}
+          onClick={onPick ? () => onPick(i) : undefined}
+          style={onPick ? { cursor: "pointer" } : {}}
         >
           <span className="d2-ch-n">{neg ? i - text.length : ""}</span>
           <span className="d2-ch-c">{ch === " " ? "␣" : ch}</span>

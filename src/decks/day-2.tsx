@@ -3,6 +3,7 @@ import { baseDay2 } from "./day-2-base";
 import { part1Slides } from "./day-2-part-1";
 import { part2Slides } from "./day-2-part-2";
 import { part3Slides } from "./day-2-part-3";
+import { part4Slides } from "./day-2-part-4";
 
 /**
  * Day 2 deck. Slide IDs belong to content and are all kept. Interactive lesson slides replace the
@@ -10,7 +11,7 @@ import { part3Slides } from "./day-2-part-3";
  * New slides (playground, quiz) sit just before the recap.
  */
 const overrides = new Map<string, SlideDefinition>(
-  [...part1Slides, ...part2Slides, ...part3Slides].map((s) => [s.id, s]),
+  [...part1Slides, ...part2Slides, ...part3Slides, ...part4Slides].map((s) => [s.id, s]),
 );
 const used = new Set<string>();
 

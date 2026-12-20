@@ -183,9 +183,9 @@ function ReturnStops() {
 /* ───────── callbacks ───────── */
 
 const CALLBACKS: Record<string, string> = {
-  double: "function double(n) {\n    return n * 2;\n}",
-  square: "function square(n) {\n    return n * n;\n}",
-  negate: "function negate(n) {\n    return -n;\n}",
+  double: "function double(n) { return n * 2; }",
+  square: "function square(n) { return n * n; }",
+  negate: "function negate(n) { return -n; }",
 };
 
 function Callback() {

@@ -124,18 +124,24 @@ function CopyLab() {
           <Live code={code} />
         </div>
         <div className="d2-col" style={{ width: 560 }}>
-          <div className="d2-row" style={{ gap: 24, alignItems: "center" }}>
-            <div className="d2-col">
-              <Result label="variable a" value="→" />
-              <Result label="variable b" value="→" />
-            </div>
-            <div className="d2-col">
-              <Chips
-                items={r.out[0]?.includes("99") ? [1, 2, 3, 99] : [1, 2, 3]}
-                title={same ? "ONE shared array" : "array A"}
-              />
-              {!same && <Chips items={[1, 2, 3, 99]} title="array B (a separate copy)" />}
-            </div>
+          <div className="d2-col" style={{ gap: 14 }}>
+            {(["a", "b"] as const).map((v) => (
+              <div key={v} className="d2-row" style={{ gap: 14, alignItems: "center" }}>
+                <span className="d1-pill">
+                  <code>{v}</code>
+                </span>
+                <span style={{ fontSize: 34 }}>→</span>
+                {same ? (
+                  v === "a" ? (
+                    <Chips items={[1, 2, 3, 99]} title="the one shared array" />
+                  ) : (
+                    <span className="d1-hint">same array as a</span>
+                  )
+                ) : (
+                  <Chips items={v === "a" ? [1, 2, 3] : [1, 2, 3, 99]} title={`its own array`} />
+                )}
+              </div>
+            ))}
           </div>
           <Callout kind={same ? "mistake" : "tip"}>
             {same

@@ -29,19 +29,7 @@ function Sequence() {
           onChange={(e) => (setText(e.target.value.slice(0, 14)), setAt(0))}
         />
       </div>
-      <div className="d2-row" style={{ gap: 6 }}>
-        {[...text].map((c, i) => (
-          <button
-            key={i}
-            type="button"
-            className="d2-bare"
-            onClick={() => setAt(i)}
-            aria-label={`index ${i}`}
-          >
-            <Chars text={c} on={at === i ? [0] : []} />
-          </button>
-        ))}
-      </div>
+      <Chars text={text} on={at === undefined ? [] : [at]} onPick={setAt} />
       <div className="d2-row">
         <Result label="text.length" value={text.length} />
         <Result
@@ -357,7 +345,12 @@ function ConvertConcat() {
             <code>x.toString()</code> fails on null and undefined.
           </p>
         </Card>
-        <Live size="sm" code={"console.log(String(null));\nconsole.log(null.toString());"} />
+        <Live
+          size="sm"
+          code={
+            "console.log(String(null));\ntry {\n    null.toString();\n} catch (e) {\n    console.log(e.name);\n}"
+          }
+        />
       </div>
     </div>
   );

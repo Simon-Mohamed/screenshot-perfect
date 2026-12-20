@@ -60,3 +60,13 @@ describe("Day 2 interactive slides", () => {
     );
   });
 });
+
+describe("Day 2 predict slides", () => {
+  it.each([
+    ["predict-return", "undefined"],
+    ["predict-string", "cairo"],
+    ["predict-reference", "['a', 'b', 'c']"],
+  ] as const)("%s really prints %s", (id, answer) => {
+    expect(run(DEMOS[id].code).out.join(" ")).toBe(answer);
+  });
+});
