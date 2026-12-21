@@ -38,7 +38,7 @@ export function Walk({
       <p className="d1-note" key={`n${i}`}>
         {f.note}
       </p>
-      <StepBar index={i} last={frames.length - 1} onIndex={setI} autoMs={1500} />
+      <StepBar index={i} last={frames.length - 1} onIndex={setI} autoMs={3000} />
     </div>
   );
 }
