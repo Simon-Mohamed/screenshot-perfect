@@ -1,0 +1,133 @@
+.d3-this {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: d1-fade 0.35s both;
+}
+.d3-call {
+  font: 700 34px var(--font-mono);
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  padding: 8px 18px;
+  background: var(--card);
+  font-variant-ligatures: none;
+}
+.d3-call b {
+  color: var(--primary);
+}
+.d3-bind {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  align-items: center;
+}
+.d3-bind code {
+  font: 700 28px var(--font-mono);
+  font-variant-ligatures: none;
+}
+.d3-bind .d3-v {
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  padding: 4px 14px;
+  background: var(--primary-soft);
+  width: fit-content;
+  animation: d1-pop 0.4s both;
+}
+.d3-bind .d3-v.is-bad {
+  background: oklch(0.92 0.05 25);
+  border-color: var(--primary);
+}
+.d3-status {
+  font: 800 26px var(--font-sans, inherit);
+  padding: 6px 16px;
+  border-radius: 999px;
+  width: fit-content;
+  background: var(--ink);
+  color: var(--card);
+}
+.d3-status.is-wait {
+  background: var(--primary);
+}
+.d3-obj {
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  padding: 10px 16px;
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: d1-pop 0.4s both;
+  min-width: 300px;
+}
+.d3-obj .d3-lock {
+  font: 800 22px var(--font-sans, inherit);
+  color: var(--primary);
+}
+.d3-obj .d3-kv {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.d3-obj .d3-kv code {
+  font: 700 26px var(--font-mono);
+  font-variant-ligatures: none;
+}
+.d3-obj .d3-kv code.is-key {
+  color: var(--muted-foreground, #666);
+}
+.d3-grid {
+  display: grid;
+  gap: 6px;
+  font-size: 24px;
+}
+.d3-grid > div {
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 6px 12px;
+  text-align: center;
+  font-weight: 800;
+}
+.d3-grid .is-ok {
+  background: oklch(0.9 0.1 150);
+}
+.d3-grid .is-no {
+  background: oklch(0.92 0.05 25);
+}
+.d3-grid .is-head {
+  border-color: transparent;
+  font: 700 20px var(--font-mono);
+}
+.d3-hist {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 260px;
+  border-bottom: 4px solid var(--ink);
+  padding: 0 8px;
+}
+.d3-bar {
+  flex: 1;
+  background: var(--primary);
+  border-radius: 8px 8px 0 0;
+  min-width: 18px;
+  transition: height 0.4s;
+  position: relative;
+}
+.d3-bar span {
+  position: absolute;
+  top: -30px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font: 700 20px var(--font-mono);
+}
+.d3-ticks {
+  display: flex;
+  gap: 10px;
+  padding: 0 8px;
+}
+.d3-ticks span {
+  flex: 1;
+  text-align: center;
+  font: 700 22px var(--font-mono);
+}
