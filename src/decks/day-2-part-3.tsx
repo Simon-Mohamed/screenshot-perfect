@@ -4,6 +4,7 @@ import { slide } from "../presentation/lesson-helpers";
 import type { SlideDefinition } from "../presentation/types";
 import { Btn, Choice, CodeEditor, Quiz, Seg, StepBar, Terminal, type QuizItem } from "./day-1-ui";
 import { runCode, runEdited, type RunResult } from "./day-2-run";
+import { cutScenario, endsScenario, mapScenario, MethodWalk, WatchTry } from "./day-2-walk";
 import { Card, Chips, Live, Result, Slider } from "./day-2-ui";
 
 const K3 = "Part 03 · Arrays";
@@ -450,12 +451,39 @@ function Recap() {
 export const part3Slides: SlideDefinition[] = [
   slide("day-2-array-ends", "push, unshift, pop, shift", (p) => (
     <Lesson {...p} kicker={K3} title="Add and remove at both ends">
-      <Ends />
+      <WatchTry
+        watch={
+          <MethodWalk
+            initial="push"
+            make={endsScenario}
+            methods={[
+              { id: "push", label: "push" },
+              { id: "pop", label: "pop" },
+              { id: "unshift", label: "unshift" },
+              { id: "shift", label: "shift" },
+            ]}
+          />
+        }
+        tryIt={<Ends />}
+      />
     </Lesson>
   )),
   slide("day-2-array-slice-splice", "slice vs splice", (p) => (
     <Lesson {...p} kicker={K3} title="slice copies, splice changes">
-      <SliceSplice />
+      <WatchTry
+        watch={
+          <MethodWalk
+            initial="slice"
+            make={cutScenario}
+            methods={[
+              { id: "slice", label: "slice(1, 4)" },
+              { id: "splice", label: "splice(1, 3)" },
+            ]}
+          />
+        }
+        tryIt={<SliceSplice />}
+        tryLabel="Sliders"
+      />
     </Lesson>
   )),
   slide("day-2-array-copy", "Copying an array", (p) => (
@@ -470,7 +498,20 @@ export const part3Slides: SlideDefinition[] = [
   )),
   slide("day-2-callback-methods", "forEach, map, filter compared", (p) => (
     <Lesson {...p} kicker={K3} title="forEach vs map vs filter">
-      <Compare />
+      <WatchTry
+        watch={
+          <MethodWalk
+            initial="map"
+            make={mapScenario}
+            methods={[
+              { id: "map", label: "map" },
+              { id: "filter", label: "filter" },
+            ]}
+          />
+        }
+        tryIt={<Compare />}
+        tryLabel="forEach · map · filter"
+      />
     </Lesson>
   )),
   slide("day-2-sort", "sort (self study)", (p) => (

@@ -140,3 +140,66 @@
 .d2-col > .d1-seg {
   align-self: flex-start;
 }
+.d2-stage {
+  min-height: 250px;
+  animation: d1-fade 0.35s both;
+}
+.d2-scope {
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--card);
+  animation: d1-pop 0.35s both;
+}
+.d2-var {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.d2-var-name {
+  font: 700 28px var(--font-mono);
+  min-width: 90px;
+}
+.d2-var-val {
+  font: 700 28px var(--font-mono);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  padding: 4px 14px;
+  background: var(--primary-soft);
+  animation: d1-pop 0.4s both;
+}
+.d2-heap {
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--card);
+  animation: d1-pop 0.4s both;
+}
+.d2-heap.is-orphan {
+  opacity: 0.45;
+  border-style: dashed;
+}
+.d2-chip.is-new code {
+  background: oklch(0.9 0.1 150);
+  border-color: oklch(0.5 0.14 150);
+}
+.d2-chip.is-gone code {
+  background: oklch(0.92 0.05 25);
+  border-color: var(--primary);
+  text-decoration: line-through;
+  opacity: 0.8;
+}
+.d2-chip.is-dim {
+  opacity: 0.35;
+}
+.d2-stage *,
+.d2-heap *,
+.d2-scope * {
+  font-variant-ligatures: none;
+}

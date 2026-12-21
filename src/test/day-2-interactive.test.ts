@@ -70,3 +70,35 @@ describe("Day 2 predict slides", () => {
     expect(run(DEMOS[id].code).out.join(" ")).toBe(answer);
   });
 });
+
+import {
+  callbackScenario,
+  cutScenario,
+  endsScenario,
+  mapScenario,
+  referenceScenario,
+  reassignScenario,
+  valueScenario,
+} from "../decks/day-2-walk";
+
+describe("Day 2 animated walkthroughs", () => {
+  const all = [
+    ["value", valueScenario()],
+    ["reference", referenceScenario()],
+    ["reassign", reassignScenario()],
+    ["callback", callbackScenario()],
+    ...(["push", "pop", "shift", "unshift"] as const).map((m) => [m, endsScenario(m)] as const),
+    ...(["slice", "splice"] as const).map((m) => [m, cutScenario(m)] as const),
+    ...(["map", "filter"] as const).map((m) => [m, mapScenario(m)] as const),
+  ] as const;
+
+  it.each(all)("%s: displayed output equals the real program output", (_n, s) => {
+    expect(run(s.code).error).toBeUndefined();
+    expect(s.out).toEqual(run(s.code).out);
+  });
+
+  it.each(all)("%s: highlighted lines exist in the code", (_n, s) => {
+    const lines = s.code.split("\n").length;
+    for (const f of s.frames) expect(f.line >= 1 && f.line <= lines).toBe(true);
+  });
+});

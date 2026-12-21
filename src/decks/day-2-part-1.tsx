@@ -4,6 +4,14 @@ import { slide } from "../presentation/lesson-helpers";
 import type { SlideDefinition } from "../presentation/types";
 import { Choice, Seg } from "./day-1-ui";
 import { runCode } from "./day-2-run";
+import {
+  callbackScenario,
+  reassignScenario,
+  referenceScenario,
+  ScenarioWalk,
+  valueScenario,
+  WatchTry,
+} from "./day-2-walk";
 import { Card, Live, Result, Slider, TryIt } from "./day-2-ui";
 
 const K1 = "Part 01 · Functions";
@@ -526,7 +534,7 @@ export const part1Slides: SlideDefinition[] = [
   )),
   slide("day-2-callback", "Callback functions", (p) => (
     <Lesson {...p} kicker={K1} title="Pass a function as an argument">
-      <Callback />
+      <WatchTry watch={<ScenarioWalk make={callbackScenario} />} tryIt={<Callback />} />
     </Lesson>
   )),
   slide("day-2-returns-function", "Returning a function", (p) => (
@@ -556,17 +564,23 @@ export const part1Slides: SlideDefinition[] = [
   )),
   slide("day-2-pass-value", "Pass by value", (p) => (
     <Lesson {...p} kicker={K1} title="Pass by value">
-      <Pass start="value" />
+      <WatchTry watch={<ScenarioWalk make={valueScenario} />} tryIt={<Pass start="value" />} />
     </Lesson>
   )),
   slide("day-2-pass-reference", "Pass by reference", (p) => (
     <Lesson {...p} kicker={K1} title="Pass by reference">
-      <Pass start="reference" />
+      <WatchTry
+        watch={<ScenarioWalk make={referenceScenario} />}
+        tryIt={<Pass start="reference" />}
+      />
     </Lesson>
   )),
   slide("day-2-pass-reassign", "Reassigning a parameter", (p) => (
     <Lesson {...p} kicker={K1} title="Mutate or reassign?">
-      <Pass start="reassign" />
+      <WatchTry
+        watch={<ScenarioWalk make={reassignScenario} />}
+        tryIt={<Pass start="reassign" />}
+      />
     </Lesson>
   )),
   slide("day-2-challenge-1", "Challenge: applyDiscount", (p) => (
