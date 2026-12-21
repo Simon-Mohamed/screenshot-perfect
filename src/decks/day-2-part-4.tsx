@@ -80,7 +80,70 @@ function ForEachLab() {
   );
 }
 
+const AGENDA = [
+  {
+    n: "01",
+    title: "Functions",
+    sub: "Reusable code",
+    topics: ["declaration", "arrow", "callbacks", "IIFE", "defaults", "value vs reference"],
+    teaser: "function greet(name) {\n  return 'Hi ' + name;\n}",
+    out: "greet('Sara') → 'Hi Sara'",
+  },
+  {
+    n: "02",
+    title: "Strings",
+    sub: "Work with text",
+    topics: ["index", "search", "slice", "trim", "pad", "split"],
+    teaser: "'JavaScript'.slice(0, 4)",
+    out: "→ 'Java'",
+  },
+  {
+    n: "03",
+    title: "Arrays",
+    sub: "Work with lists",
+    topics: ["push / pop", "slice / splice", "forEach", "map", "filter"],
+    teaser: "[1, 2, 3].map(n => n * 2)",
+    out: "→ [2, 4, 6]",
+  },
+] as const;
+
+function Agenda() {
+  const [open, setOpen] = useState(0);
+  return (
+    <div className="d2-agenda">
+      {AGENDA.map((a, i) => (
+        <button
+          key={a.n}
+          type="button"
+          className={`d2-ag ${open === i ? "is-open" : ""}`}
+          style={{ animationDelay: `${i * 120}ms` }}
+          onClick={() => setOpen(i)}
+          aria-pressed={open === i}
+        >
+          <span className="d2-ag-n">{a.n}</span>
+          <span className="d2-ag-t">{a.title}</span>
+          <span className="d2-ag-s">{a.sub}</span>
+          <span className="d2-ag-chips">
+            {a.topics.map((t) => (
+              <span key={t}>{t}</span>
+            ))}
+          </span>
+          <span className="d2-ag-code">
+            <code>{a.teaser}</code>
+            <b>{a.out}</b>
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export const part4Slides: SlideDefinition[] = [
+  slide("day-2-agenda", "Agenda", (p) => (
+    <Lesson {...p} kicker="Day 02 · Agenda" title="Three tools, one toolbox">
+      <Agenda />
+    </Lesson>
+  )),
   slide("day-2-predict-return", "Predict the output", (p) => (
     <Lesson {...p} kicker="Part 01 · Functions" title="What will this print?">
       <Predict
