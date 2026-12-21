@@ -102,3 +102,35 @@ describe("Day 2 animated walkthroughs", () => {
     for (const f of s.frames) expect(f.line >= 1 && f.line <= lines).toBe(true);
   });
 });
+
+import { PART1_TOPICS } from "../decks/day-2";
+
+describe("Day 2 Part 1 topic order", () => {
+  it("lists the function topics in the agreed order, each group contiguous", () => {
+    expect(PART1_TOPICS.map((t) => t.topic)).toEqual([
+      "Function declaration",
+      "Parameters",
+      "Default values",
+      "Return",
+      "Function expression",
+      "Anonymous function",
+      "Callback function",
+      "Returning a function",
+      "Higher-order function",
+      "IIFE",
+    ]);
+    const ids = day2Deck.slides.map((s) => s.id);
+    let at = ids.indexOf("day-2-why-functions");
+    for (const t of PART1_TOPICS) {
+      expect(ids.slice(at, at + t.ids.length)).toEqual(t.ids.map((i) => `day-2-${i}`));
+      at += t.ids.length;
+    }
+    expect(ids[at]).toBe("day-2-part-2");
+  });
+
+  it("keeps all 75 slides with unique ids", () => {
+    const ids = day2Deck.slides.map((s) => s.id);
+    expect(ids.length).toBe(75);
+    expect(new Set(ids).size).toBe(75);
+  });
+});
