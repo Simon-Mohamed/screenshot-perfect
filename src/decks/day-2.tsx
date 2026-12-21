@@ -39,26 +39,23 @@ export const PART1_TOPICS: readonly { topic: string; ids: readonly string[] }[] 
   { topic: "Function declaration", ids: ["why-functions", "kinds", "declaration"] },
   {
     topic: "Parameters",
-    ids: [
-      "parameters",
-      "missing-args",
-      "arguments-object",
-      "pass-value",
-      "pass-reference",
-      "pass-reassign",
-    ],
+    ids: ["parameters", "missing-args", "arguments-object"],
   },
   {
     topic: "Default values",
     ids: ["defaults-manual", "defaults-es6", "defaults-zero", "challenge-1", "solution-1"],
   },
   { topic: "Return", ids: ["return", "return-stops", "predict-return", "predict-return-answer"] },
-  { topic: "Function expression", ids: ["expression", "hoisting"] },
-  { topic: "Anonymous function", ids: ["anonymous", "arrow", "arrow-forms"] },
+  { topic: "Function expression", ids: ["expression"] },
+  { topic: "Anonymous function", ids: ["anonymous", "arrow-forms"] },
   { topic: "Callback function", ids: ["callback"] },
   { topic: "Returning a function", ids: ["returns-function", "extra-call"] },
   { topic: "Higher-order function", ids: ["higher-order"] },
   { topic: "IIFE", ids: ["iife", "iife-args", "iife-return"] },
+  {
+    topic: "Passing values: by value and by reference",
+    ids: ["pass-value", "pass-reference", "pass-reassign"],
+  },
 ];
 
 const part1Ids = PART1_TOPICS.flatMap((t) => t.ids.map((id) => `day-2-${id}`));
@@ -66,7 +63,9 @@ const first = slides.findIndex((s) => s.id === "day-2-why-functions");
 const last = slides.findIndex((s) => s.id === "day-2-solution-1");
 const block = slides.slice(first, last + 1);
 if (block.length !== part1Ids.length || block.some((s) => !part1Ids.includes(s.id))) {
-  throw new Error("Day 2 Part 1 order must list exactly the slides of Part 1");
+  throw new Error(
+    `Day 2 Part 1 order must list exactly the slides of Part 1 (${block.length}/${part1Ids.length}): missing ${part1Ids.filter((i) => !block.some((s) => s.id === i))} extra ${block.filter((s) => !part1Ids.includes(s.id)).map((s) => s.id)}`,
+  );
 }
 const byId = new Map(block.map((s) => [s.id, s]));
 slides.splice(first, block.length, ...part1Ids.map((id) => byId.get(id) as SlideDefinition));

@@ -134,35 +134,6 @@ function ArgumentsObject() {
   );
 }
 
-/* ───────── hoisting ───────── */
-
-function Hoisting() {
-  const [kind, setKind] = useState<"decl" | "expr">("decl");
-  const code =
-    kind === "decl"
-      ? `console.log(greet("Mona"));\n\nfunction greet(name) {\n    return "Hello " + name;\n}`
-      : `console.log(greet("Mona"));\n\nvar greet = function (name) {\n    return "Hello " + name;\n};`;
-  return (
-    <div className="d2-col">
-      <Seg
-        label="kind"
-        value={kind}
-        onChange={setKind}
-        options={[
-          { id: "decl", label: "Declaration" },
-          { id: "expr", label: "Expression" },
-        ]}
-      />
-      <Live code={code} />
-      <p className="d1-note" key={kind}>
-        {kind === "decl"
-          ? "Declarations are hoisted whole: JavaScript registers them before running, so calling early works."
-          : "Only the variable name greet is hoisted, holding undefined. The function arrives when the line runs, so the early call fails."}
-      </p>
-    </div>
-  );
-}
-
 /* ───────── return ───────── */
 
 function ReturnStops() {
@@ -520,11 +491,6 @@ export const part1Slides: SlideDefinition[] = [
   slide("day-2-arguments-object", "The arguments object", (p) => (
     <Lesson {...p} kicker={K1} title="The arguments object">
       <ArgumentsObject />
-    </Lesson>
-  )),
-  slide("day-2-hoisting", "Calling before the definition", (p) => (
-    <Lesson {...p} kicker={K1} title="Hoisting: can you call it early?">
-      <Hoisting />
     </Lesson>
   )),
   slide("day-2-return-stops", "return ends the function", (p) => (

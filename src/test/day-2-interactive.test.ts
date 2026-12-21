@@ -118,6 +118,7 @@ describe("Day 2 Part 1 topic order", () => {
       "Returning a function",
       "Higher-order function",
       "IIFE",
+      "Passing values: by value and by reference",
     ]);
     const ids = day2Deck.slides.map((s) => s.id);
     let at = ids.indexOf("day-2-why-functions");
@@ -128,9 +129,9 @@ describe("Day 2 Part 1 topic order", () => {
     expect(ids[at]).toBe("day-2-part-2");
   });
 
-  it("keeps all 75 slides with unique ids", () => {
+  it("keeps all remaining 73 slides with unique ids", () => {
     const ids = day2Deck.slides.map((s) => s.id);
-    expect(ids.length).toBe(75);
-    expect(new Set(ids).size).toBe(75);
+    expect(ids.length).toBe(73);
+    expect(new Set(ids).size).toBe(73);
   });
 });

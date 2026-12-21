@@ -235,25 +235,6 @@ export const baseDay2: Deck = {
       </Lesson>
     )),
 
-    slide("day-2-hoisting", "Calling before the definition", (p) => (
-      <Lesson {...p} kicker={K1} title="Where can you call it from?">
-        <div className="ls-cols" style={{ ...two, alignItems: "start", flex: "none" }}>
-          <div className="ls-stack">
-            <Label>Declaration: works above</Label>
-            <Demo id="hoist-declaration" size="sm" />
-          </div>
-          <div className="ls-stack">
-            <Label>Expression: fails above</Label>
-            <Demo id="hoist-expression" size="sm" outLabel="Error" />
-          </div>
-        </div>
-        <Callout kind="tip">
-          A declaration is available in its whole scope. An expression only exists after its line
-          has run. Define first, call after.
-        </Callout>
-      </Lesson>
-    )),
-
     slide("day-2-anonymous", "Anonymous functions", (p) => (
       <Lesson {...p} kicker={K1} title="Anonymous functions">
         <p className="ls-lead">
@@ -478,23 +459,6 @@ export const baseDay2: Deck = {
               <>
                 It returns nothing, so <code>outer()</code> returns <code>undefined</code>.
               </>,
-            ]}
-          />
-        </div>
-      </Lesson>
-    )),
-
-    slide("day-2-arrow", "Arrow functions", (p) => (
-      <Lesson {...p} kicker={K1} title="Arrow functions (ES6)">
-        <div className="ls-cols" style={{ gridTemplateColumns: "1.1fr 1fr" }}>
-          <Demo id="arrow" size="sm" />
-          <Steps
-            items={[
-              <>A shorter way to write a function expression.</>,
-              <>
-                The arrow <code>{"=>"}</code> replaces the <code>function</code> keyword.
-              </>,
-              <>A single expression is returned automatically.</>,
             ]}
           />
         </div>
