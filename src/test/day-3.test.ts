@@ -46,7 +46,9 @@ describe("Day 3 content", () => {
     for (const id of ids) expect(id.startsWith("day-3-")).toBe(true);
     expect(ids[0]).toBe("day-3-welcome");
     expect(ids.at(-1)).toBe("day-3-closing");
-    for (let part = 1; part <= 7; part++) expect(ids).toContain(`day-3-part-${part}`);
+    for (let part = 1; part <= 6; part++) expect(ids).toContain(`day-3-part-${part}`);
+    expect(ids).toContain("day-3-oop-part");
+    expect(ids.some((id) => id.startsWith("day-3-dom-"))).toBe(false);
   });
 
   it.each(Object.entries(DEMOS))("demo prints exactly what the slide shows: %s", (_id, demo) => {

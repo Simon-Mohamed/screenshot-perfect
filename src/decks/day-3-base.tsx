@@ -62,8 +62,8 @@ export const baseDay3: Deck = {
             <span className="cover-title-soft">Day 03</span>
           </h1>
           <p className="slide-body-lg cover-description">
-            Objects, this, Math, Date and the DOM: build things, control them, and find them on the
-            page.
+            Objects, this, Math, Date and object-oriented programming: build things, control them,
+            and share behavior through prototypes.
           </p>
           <div className="cover-status">
             <span className="status-dot" />
@@ -89,7 +89,7 @@ export const baseDay3: Deck = {
             items={[
               { title: "Math object" },
               { title: "Date object" },
-              { title: "DOM: selecting elements" },
+              { title: "OOP: prototypes and inheritance" },
             ]}
           />
         </div>
@@ -1624,8 +1624,8 @@ export const baseDay3: Deck = {
             start={7}
             items={[
               { title: "Date", text: "Months start at 0" },
-              { title: "DOM select", text: "By id, class, tag, selector" },
-              { title: "DOM walk", text: "Parents, siblings, children" },
+              { title: "Prototypes", text: "Shared methods, the lookup chain" },
+              { title: "Inheritance", text: "call + Object.create, overriding" },
             ]}
           />
         </div>

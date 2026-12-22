@@ -131,3 +131,230 @@
   text-align: center;
   font: 700 22px var(--font-mono);
 }
+
+/* ───────── prototype diagrams ───────── */
+.d3p-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.d3p {
+  position: relative;
+  width: 960px;
+  max-width: 100%;
+}
+.d3p-svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.d3p-edge path {
+  fill: none;
+  stroke-width: 4;
+  animation: d1-fade 0.6s both;
+}
+.d3p-edge text {
+  font: 700 15px var(--font-mono);
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 5px;
+  fill: var(--ink);
+}
+.d3p-edge.is-proto path {
+  stroke: var(--primary);
+  stroke-width: 5;
+}
+.d3p-edge.is-proto text {
+  fill: var(--primary);
+}
+.d3p-edge.is-prototype path {
+  stroke: hsl(215 70% 42%);
+  stroke-dasharray: 12 8;
+}
+.d3p-edge.is-prototype text {
+  fill: hsl(215 70% 42%);
+}
+.d3p-edge.is-ctor path {
+  stroke: hsl(150 50% 32%);
+  stroke-dasharray: 2 8;
+  stroke-linecap: round;
+}
+.d3p-edge.is-ctor text {
+  fill: hsl(150 50% 32%);
+}
+.d3p-edge.is-ref path {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.d3p-head.is-proto {
+  fill: var(--primary);
+}
+.d3p-head.is-prototype {
+  fill: hsl(215 70% 42%);
+}
+.d3p-head.is-ctor {
+  fill: hsl(150 50% 32%);
+}
+.d3p-head.is-ref {
+  fill: var(--ink);
+}
+.d3p-dot {
+  fill: var(--ink);
+}
+.d3p-node {
+  position: absolute;
+  border: 4px solid var(--ink);
+  border-radius: 16px;
+  background: #fff;
+  overflow: hidden;
+  animation: d1-pop 0.45s both;
+  transition: opacity 0.4s, box-shadow 0.4s;
+  --c: var(--ink);
+  border-color: var(--c);
+}
+.d3p-node.is-inst {
+  --c: var(--primary);
+}
+.d3p-node.is-fn,
+.d3p-node.is-method {
+  --c: hsl(215 70% 42%);
+}
+.d3p-node.is-proto {
+  --c: hsl(150 50% 32%);
+}
+.d3p-node.is-method {
+  --c: hsl(38 90% 42%);
+  background: hsl(45 100% 95%);
+}
+.d3p-node.is-root,
+.d3p-node.is-null {
+  --c: #555;
+}
+.d3p-node.is-null {
+  border-style: dashed;
+}
+.d3p-head-row {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 12px 4px;
+  background: var(--c);
+  color: #fff;
+  line-height: 1.15;
+}
+.d3p-head-row b {
+  font: 800 23px var(--font-mono);
+  font-variant-ligatures: none;
+}
+.d3p-head-row span {
+  font: 600 14px var(--font-sans, inherit);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.d3p-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 12px;
+  height: 27px;
+  align-items: center;
+  border-top: 1px solid #0001;
+  animation: d1-fade 0.5s both;
+}
+.d3p-row code {
+  font: 700 19px var(--font-mono);
+  font-variant-ligatures: none;
+}
+.d3p-row code:last-child {
+  color: var(--c);
+}
+.d3p-row.is-hl {
+  background: hsl(48 100% 80%);
+  box-shadow: inset 5px 0 0 var(--c);
+}
+.d3p-shared {
+  font: 800 15px var(--font-sans, inherit);
+  padding: 2px 12px 4px;
+  color: hsl(38 90% 32%);
+}
+.d3p-node.st-check {
+  box-shadow: 0 0 0 7px hsl(48 100% 60% / 0.7);
+}
+.d3p-node.st-miss {
+  opacity: 0.5;
+  filter: grayscale(0.7);
+}
+.d3p-node.st-hit {
+  box-shadow: 0 0 0 7px hsl(140 70% 45% / 0.7);
+}
+.d3p-node.st-ghost {
+  opacity: 0.4;
+  border-style: dashed;
+}
+.d3p-legend {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  font: 700 17px var(--font-mono);
+  flex-wrap: wrap;
+}
+.d3p-legend span {
+  border: 3px solid;
+  border-radius: 8px;
+  padding: 0 10px;
+}
+.lg-inst {
+  color: var(--primary);
+}
+.lg-fn {
+  color: hsl(215 70% 42%);
+}
+.lg-proto {
+  color: hsl(150 50% 32%);
+}
+.d3p-legend i {
+  font-style: normal;
+  border-bottom: 4px solid;
+}
+.d3p-legend i.is-proto {
+  color: var(--primary);
+}
+.d3p-legend i.is-prototype {
+  color: hsl(215 70% 42%);
+  border-bottom-style: dashed;
+}
+.d3p-legend i.is-ctor {
+  color: hsl(150 50% 32%);
+  border-bottom-style: dotted;
+}
+
+.d3-xs .d1-code {
+  --d1-lh: 29px;
+  padding: 18px 22px 16px;
+  gap: 8px;
+}
+.d3-xs .d1-code-lines {
+  font-size: 18px;
+}
+
+.d3-result {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: var(--ink);
+  color: oklch(0.92 0.005 30);
+  border-radius: 14px;
+  padding: 8px 18px;
+  animation: d1-pop 0.4s both;
+}
+.d3-result span {
+  font: 700 16px var(--font-mono);
+  color: var(--primary-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.d3-result code {
+  font: 700 28px var(--font-mono);
+  font-variant-ligatures: none;
+}

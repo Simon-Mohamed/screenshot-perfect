@@ -345,6 +345,10 @@ const PRESETS: [string, string][] = [
     "var due = new Date(2027, 0, 31);\ndue.setDate(due.getDate() + 30);\nconsole.log(due.getMonth() + 1, due.getDate());",
   ],
   [
+    "Prototype",
+    'function Student(name) {\n    this.name = name;\n}\nStudent.prototype.study = function () {\n    console.log(this.name + " studies");\n};\nvar a = new Student("Ali");\nvar b = new Student("Mona");\na.study();\nconsole.log(a.study === b.study, a.hasOwnProperty("study"));',
+  ],
+  [
     "Dice",
     "function roll(min, max) {\n    return Math.floor(Math.random() * (max - min + 1)) + min;\n}\nconsole.log(roll(1, 6), roll(1, 6), roll(10, 20));",
   ],
@@ -405,7 +409,7 @@ export const QUIZ3: readonly QuizItem[] = [
     why: "Sealed: keys cannot be deleted or added, but values can be edited.",
   },
   {
-    code: 'var p = { brand: "Kia", hi() { return this.brand; } };\nvar f = p.hi;\nconsole.log(f());',
+    code: 'var p = { brand: "Kia", hi: function () { return this.brand; } };\nvar f = p.hi;\nconsole.log(f());',
     options: ["Kia", "undefined", "hi"],
     correct: "undefined",
     why: "f() has nothing before the dot, so this is not p.",
@@ -427,6 +431,18 @@ export const QUIZ3: readonly QuizItem[] = [
     options: ["-4 -4", "-5 -4", "-5 -5"],
     correct: "-5 -4",
     why: "floor rounds down (toward minus infinity); trunc just cuts the decimals.",
+  },
+  {
+    code: "function P() {}\nP.prototype.hi = function () {};\nvar a = new P();\nvar b = new P();\nconsole.log(a.hi === b.hi);",
+    options: ["true", "false", "undefined"],
+    correct: "true",
+    why: "hi is stored once on P.prototype; both instances reach the same function.",
+  },
+  {
+    code: "function P() { this.x = 1; }\nP.prototype.x = 2;\nvar a = new P();\ndelete a.x;\nconsole.log(a.x);",
+    options: ["1", "2", "undefined"],
+    correct: "2",
+    why: "Deleting the own x uncovers the prototype's x that it was shadowing.",
   },
   {
     code: "var d = new Date(2027, 0, 31);\nd.setMonth(1);\nconsole.log(d.getMonth(), d.getDate());",
