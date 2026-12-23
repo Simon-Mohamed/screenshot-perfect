@@ -16,12 +16,12 @@ describe("App routing", () => {
   });
 });
 
-// Later days are shared individually; predictable URLs must not reveal a deck.
+// Day 3 uses its simple URL; Days 4–6 remain individually shared.
 describe("Individually shared daily links", () => {
-  it("Day 3 only matches its unique link", () => {
+  it("Day 3 matches /day-3 and retains its old link for redirection", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes("/day-3-5b7415898c8181e43052db2b").at(-1)?.routeId).toBe("/day-3-5b7415898c8181e43052db2b");
-    expect(router.matchRoutes("/day-3").at(-1)?.routeId).toBe(rootRouteId);
+    expect(router.matchRoutes("/day-3").at(-1)?.routeId).toBe("/day-3");
     expect(router.matchRoutes("/day-3-5b7415898c8181e43052db2x").at(-1)?.routeId).toBe(rootRouteId);
   });
   it("Day 4 only matches its unique link", () => {
