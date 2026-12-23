@@ -1,0 +1,364 @@
+.d3l-lv1 {
+  --lv: oklch(0.93 0.06 150);
+  --lvd: oklch(0.55 0.13 150);
+}
+.d3l-lv2 {
+  --lv: oklch(0.94 0.07 85);
+  --lvd: oklch(0.6 0.14 70);
+}
+.d3l-lv3 {
+  --lv: oklch(0.93 0.05 25);
+  --lvd: var(--primary);
+}
+
+.d3l-meta {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.d3l-badge {
+  background: var(--lv);
+  border: 3px solid var(--lvd);
+  color: var(--ink);
+  font: 800 20px var(--font-sans, inherit);
+  padding: 4px 16px;
+  border-radius: 999px;
+}
+.d3l-diff {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 20px;
+}
+.d3l-diff i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  display: inline-block;
+}
+.d3l-diff i.on {
+  background: var(--primary);
+}
+.d3l-diff b {
+  margin-left: 6px;
+}
+.d3l-progress {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 20px;
+}
+.d3l-pills {
+  display: flex;
+  gap: 6px;
+}
+.d3l-pill {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--lvd);
+  background: var(--lv);
+  font: 700 16px/28px var(--font-mono);
+  text-align: center;
+  font-style: normal;
+}
+.d3l-pill.is-done {
+  background: var(--lvd);
+  color: #fff;
+}
+.d3l-pill.is-cur {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.d3l-task {
+  display: grid;
+  grid-template-columns: 760px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+.d3l-left,
+.d3l-right {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.d3l-scn {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 16px;
+  align-items: center;
+  background: var(--lv);
+  border: 3px solid var(--lvd);
+  border-radius: 18px;
+  padding: 12px 18px;
+}
+.d3l-scn p {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.35;
+}
+.d3l-svg {
+  width: 100%;
+  height: auto;
+}
+
+.d3l-reqs {
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  padding: 12px 16px;
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.d3l-reqs-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 20px;
+}
+.d3l-reqs-head span {
+  opacity: 0.65;
+}
+.d3l-req {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 10px;
+  align-items: start;
+  font-size: 21px;
+  line-height: 1.3;
+  padding: 4px 6px;
+  border-radius: 10px;
+  min-height: 36px;
+  animation: d1-fade 0.3s both;
+}
+.d3l-req.is-hidden {
+  opacity: 0.35;
+}
+.d3l-req.is-ok {
+  background: oklch(0.94 0.07 150);
+}
+.d3l-req.is-bad {
+  background: oklch(0.94 0.05 25);
+}
+.d3l-mark {
+  font: 800 22px var(--font-mono);
+  text-align: center;
+}
+.d3l-req.is-ok .d3l-mark {
+  color: oklch(0.5 0.14 150);
+}
+.d3l-req.is-bad .d3l-mark {
+  color: var(--primary);
+}
+.d3l-box {
+  width: 26px;
+  height: 26px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: var(--card);
+  font-weight: 800;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0;
+  margin-top: 2px;
+}
+.d3l-reqs-foot {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.d3l-hints {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.d3l-hint-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+}
+.d3l-hbtn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: var(--card);
+  font: 800 18px var(--font-mono);
+  cursor: pointer;
+}
+.d3l-hbtn.is-on {
+  background: var(--primary);
+  color: #fff;
+}
+.d3l-hbtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.d3l-hint {
+  margin: 0;
+  border-left: 6px solid var(--primary);
+  background: var(--primary-soft);
+  padding: 10px 16px;
+  font-size: 21px;
+  line-height: 1.35;
+  border-radius: 0 12px 12px 0;
+}
+
+.d3l-edit {
+  overflow: auto;
+  border-radius: 14px;
+}
+.d3l-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.d3l-state {
+  font-size: 20px;
+  opacity: 0.8;
+  margin-left: 6px;
+}
+.d3l-state.is-done {
+  color: oklch(0.45 0.14 150);
+  font-weight: 800;
+  opacity: 1;
+}
+
+.d3l-intro {
+  display: grid;
+  grid-template-columns: 1fr 760px;
+  gap: 40px;
+}
+.d3l-lead {
+  font-size: 26px;
+  line-height: 1.4;
+  margin: 0 0 14px;
+}
+.d3l-how {
+  font-size: 24px;
+  line-height: 1.5;
+  padding-left: 26px;
+  margin: 0 0 16px;
+}
+.d3l-map {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.d3l-lvcard {
+  background: var(--lv);
+  border: 3px solid var(--lvd);
+  border-radius: 16px;
+  padding: 14px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 22px;
+}
+.d3l-lvcard b {
+  font-size: 26px;
+}
+.d3l-lvcard em {
+  font: 700 20px var(--font-mono);
+  font-style: normal;
+  opacity: 0.8;
+}
+.d3l-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.d3l-wrapgrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+}
+.d3l-wcard {
+  background: var(--lv);
+  border: 3px solid var(--lvd);
+  border-radius: 16px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 21px;
+}
+.d3l-wcard b {
+  font: 800 30px var(--font-mono);
+}
+.d3l-wcard.is-done {
+  background: var(--lvd);
+  color: #fff;
+}
+.d3l-wcard em {
+  font-style: normal;
+  opacity: 0.85;
+}
+.d3l-meta {
+  margin-top: 22px;
+  row-gap: 10px;
+}
+.d3l-chips {
+  display: inline-flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.d3l-chips i {
+  font: 600 17px var(--font-mono);
+  font-style: normal;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 12px;
+  background: var(--card);
+}
+.d3l-progress {
+  margin-left: 0;
+  width: 100%;
+  justify-content: flex-end;
+}
+.d3l-meta {
+  margin-top: 12px;
+  margin-bottom: 8px;
+}
+.d3l-task {
+  gap: 24px;
+}
+.d3l-left,
+.d3l-right {
+  gap: 10px;
+}
+.d3l-scn {
+  padding: 8px 16px;
+}
+.d3l-scn p {
+  font-size: 20px;
+}
+.d3l-req {
+  font-size: 19px;
+  min-height: 30px;
+  padding: 2px 6px;
+}
+.d3l-reqs {
+  padding: 8px 14px;
+  gap: 3px;
+}
+.d3l-hint {
+  font-size: 19px;
+  padding: 6px 14px;
+}
+.d3l-hint-row {
+  font-size: 19px;
+}
+.d3l-hbtn {
+  width: 34px;
+  height: 34px;
+}

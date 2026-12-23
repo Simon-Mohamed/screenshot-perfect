@@ -1,6 +1,7 @@
 import type { Deck, SlideDefinition } from "../presentation/types";
 import { baseDay3 } from "./day-3-base";
 import { enhanced } from "./day-3-enhanced";
+import { labSlides } from "./day-3-lab";
 import { oopSlides } from "./day-3-oop";
 
 /**
@@ -48,6 +49,8 @@ for (const s of baseDay3.slides) {
   const o = overrides.get(s.id);
   slides.push(o ?? s);
   if (o) used.add(s.id);
+  // The Practice Lab sits after the recap; the closing slide stays last.
+  if (s.id === "day-3-recap") slides.push(...labSlides);
 }
 for (const id of overrides.keys()) {
   if (!used.has(id)) throw new Error(`Day 3 override "${id}" matches no slide`);
