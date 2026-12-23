@@ -1,0 +1,130 @@
+// @vitest-environment jsdom
+import { describe, expect, it } from "vitest";
+import { DEMOS5, type Demo5 } from "../decks/day-5-data";
+import {
+  SCREEN,
+  histAssign,
+  histGo,
+  histReplace,
+  histStart,
+  moveBy,
+  moveTo,
+  openPopup,
+  parseFeatures,
+  resizeBy,
+  resizeTo,
+  urlParts,
+} from "../decks/day-5-bom-logic";
+import { runGlobal, runTimers, simulate, timerLines } from "../decks/day-5-run";
+
+function runDemo(d: Demo5): { out: string[]; error?: string | undefined } {
+  if (d.kind === "global") {
+    return runGlobal(d.code);
+  }
+  if (d.kind === "timers") {
+    const r = runTimers(d.code);
+    return { out: timerLines(r.events), error: r.error };
+  }
+  return simulate(d.html ?? "", d.code, d.actions ?? []);
+}
+
+describe("Day 5 demos print what the slides show", () => {
+  for (const [id, d] of Object.entries(DEMOS5) as [string, Demo5][]) {
+    it(id, () => {
+      const r = runDemo(d);
+      expect(r.error).toBeUndefined();
+      expect(r.out).toEqual(d.out);
+    });
+  }
+});
+
+describe("BOM models", () => {
+  it("opens a popup from the features string and moves and resizes it", () => {
+    expect(parseFeatures("width=200,height=200,left=200,top=100")).toEqual({
+      width: 200,
+      height: 200,
+      left: 200,
+      top: 100,
+    });
+    const w = openPopup("width=200,height=200,left=200,top=100");
+    expect([w.x, w.y, w.w, w.h]).toEqual([200, 100, 200, 200]);
+    const a = moveTo(w, 300, 200);
+    expect([a.x, a.y]).toEqual([300, 200]);
+    const b = moveBy(a, 100, 100);
+    expect([b.x, b.y]).toEqual([400, 300]);
+    const c = resizeTo(b, 300, 200);
+    expect([c.w, c.h]).toEqual([300, 200]);
+    const d = resizeBy(c, 100, 100);
+    expect([d.w, d.h]).toEqual([400, 300]);
+  });
+  it("keeps a popup on the screen and at least 100 px", () => {
+    const w = openPopup("width=200,height=200,left=200,top=100");
+    expect(moveTo(w, 9999, 9999)).toMatchObject({ x: SCREEN.w - 200, y: SCREEN.h - 200 });
+    expect(resizeTo(w, 10, 10)).toMatchObject({ w: 100, h: 100 });
+  });
+  it("history: assign adds, replace swaps, go clamps and drops the forward entries", () => {
+    let h = histAssign(histAssign(histStart(), "a.html"), "b.html");
+    expect(h.pages).toEqual(["home.html", "a.html", "b.html"]);
+    h = histGo(h, -2);
+    expect(h.i).toBe(0);
+    expect(histGo(h, -1)).toBe(h);
+    expect(histGo(h, 5)).toBe(h);
+    h = histAssign(h, "c.html");
+    expect(h.pages).toEqual(["home.html", "c.html"]);
+    const r = histReplace(h, "d.html");
+    expect(r.pages).toEqual(["home.html", "d.html"]);
+    expect(r.i).toBe(1);
+  });
+  it("splits a URL into the parts location names", () => {
+    const s = "https://iti.example:8080/courses/js/day5.html?lesson=3#events";
+    const r = urlParts(s)!;
+    expect(r.parts.map((p) => p.text).join("")).toBe(s);
+    const by = Object.fromEntries(r.parts.map((p) => [p.prop, p.text]));
+    expect(by["protocol"]).toBe("https://");
+    expect(by["hostname"]).toBe(r.url.hostname);
+    expect(by["port"]).toBe(`:${r.url.port}`);
+    expect(by["pathname"]).toBe(r.url.pathname);
+    expect(by["search"]).toBe(r.url.search);
+    expect(by["hash"]).toBe(r.url.hash);
+    expect(r.url.host).toBe("iti.example:8080");
+    expect(urlParts("not a url")).toBeUndefined();
+  });
+  it("template literal row equals the concatenated row", () => {
+    const st = "Mona";
+    expect("<tr><td>" + st + "</td></tr>").toBe(`<tr><td>${st}</td></tr>`);
+  });
+});
+
+import { day3Deck, day3DomSlides } from "../decks/day-3";
+import { day5Deck } from "../decks/day-5";
+import { QUIZ5, QUIZ5_SPECS } from "../decks/day-5-slides-c";
+
+describe("Day 5 deck", () => {
+  it("has unique day-5 IDs and keeps the recovered DOM slides in Day 3's source", () => {
+    const ids = day5Deck.slides.map((s) => s.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.every((i) => i.startsWith("day-5-"))).toBe(true);
+    expect(ids.slice(0, 2)).toEqual(["day-5-welcome", "day-5-agenda"]);
+    expect(ids.indexOf("day-5-dom-part")).toBe(2);
+    expect(day3DomSlides.length).toBeGreaterThan(10);
+    expect(day3Deck.slides.some((s) => s.id.startsWith("day-3-dom-"))).toBe(false);
+  });
+  it("teaches DOM before events and the BOM last", () => {
+    const ids = day5Deck.slides.map((s) => s.id);
+    const at = (x: string) => ids.indexOf(x);
+    expect(at("day-5-dom-part")).toBeLessThan(at("day-5-content-part"));
+    expect(at("day-5-content-part")).toBeLessThan(at("day-5-create-part"));
+    expect(at("day-5-create-part")).toBeLessThan(at("day-5-events-part"));
+    expect(at("day-5-events-part")).toBeLessThan(at("day-5-prop-part"));
+    expect(at("day-5-prop-part")).toBeLessThan(at("day-5-style-part"));
+    expect(at("day-5-style-part")).toBeLessThan(at("day-5-bom-part"));
+    expect(at("day-5-bom-part")).toBeLessThan(at("day-5-quiz"));
+  });
+  it("every quiz answer is the real output and sits among distinct options", () => {
+    expect(QUIZ5.length).toBe(QUIZ5_SPECS.length);
+    for (const q of QUIZ5) {
+      expect(q.options).toContain(q.correct);
+      expect(new Set(q.options).size).toBe(q.options.length);
+    }
+  });
+});

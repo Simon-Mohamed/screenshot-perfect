@@ -8,7 +8,8 @@ import { oopSlides } from "./day-3-oop";
  * ones of the same ID; slides without an override keep their original version (day-3-base).
  *
  * The DOM section (day-3-part-7 … day-3-solution-6) is NOT part of the Day 3 flow any more. It is
- * kept intact in `day3DomSlides` so it can be moved into Day 4 unchanged.
+ * kept intact in `day3DomSlides`. Day 5 teaches the same material (src/decks/day-5-slides-a.tsx) with
+ * its own IDs, reusing the same labs and demo data.
  *
  * Order: Objects … Date, OOP (the final section), then the practice slides, recap and closing.
  */
