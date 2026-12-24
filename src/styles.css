@@ -677,3 +677,20 @@ kbd { font: 10px var(--font-mono); border: 1px solid var(--chrome-border); borde
 .ls-bar em { position: static; margin-top: 2px; font-size: 22px; color: var(--muted-foreground); }
 /* Code must show exactly what the instructor types: no ligatures (>= == === etc.). Keep LAST: `font:` shorthands above would reset it. */
 .ls-body, .ls-body *, .ls-part-topics, .ls-part-topics * { font-variant-ligatures: none !important; font-feature-settings: "liga" 0, "calt" 0 !important; }
+
+/* Selection lab dropdown: one consistent control (custom arrow, same size as the inputs next to it) */
+.ls-field select {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1;
+  cursor: pointer;
+  padding-right: 52px;
+  line-height: 1.2;
+  background-color: var(--card);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23dc2626' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 24px;
+}
+.ls-field select:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.ls-field select option { font: 600 22px var(--font-mono); color: var(--foreground); background: var(--card); padding: 8px; }

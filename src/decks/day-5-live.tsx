@@ -5,6 +5,7 @@ import type { Frame } from "./day-2-walk";
 import { Walk } from "./day-2-walk";
 import { DEMOS5, PAGES, type Demo5Id } from "./day-5-data";
 import { format, makeConsole, makeDoc, runOnPage, scopedDocument } from "./day-5-run";
+import { prettyHtml } from "./day-5-pair-run";
 import "./day-3.css";
 import "./day-5.css";
 
@@ -244,7 +245,12 @@ export function LivePage({
   }, []);
 
   const source = useMemo(
-    () => (tab === "html" && root.current ? treeRows(root.current).map(rowText).join("\n") : ""),
+    () =>
+      tab === "html" && root.current
+        ? prettyHtml(root.current)
+            .map((l) => l.text)
+            .join("\n")
+        : "",
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [tab, tick, lines],
   );
@@ -303,7 +309,7 @@ export function LivePage({
               onChange={setTab}
               options={[
                 { id: "page", label: "Page" },
-                { id: "html", label: "Tree now" },
+                { id: "html", label: "HTML now" },
               ]}
             />
           )}

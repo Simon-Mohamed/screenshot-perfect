@@ -5,18 +5,11 @@ import { DomSelectLab, DomTraverseLab, DomTree } from "../presentation/labs";
 import type { SlideDefinition } from "../presentation/types";
 import { PAGE } from "./day-3-data";
 import { PREDICTS, Predict } from "./day-3-enhanced";
-import { Demo, Steps } from "./day-3-parts";
+import { Steps } from "./day-3-parts";
 import { PAGES } from "./day-5-data";
+import { Demo5, DomDemo } from "./day-5-pair";
 import { K1, K2, K3, Table, pageOf, side, tbl, variant } from "./day-5-kit";
-import {
-  AttrLab,
-  ContentLab,
-  Demo5View,
-  DomWalk,
-  HtmlView,
-  InsertLab,
-  LivePage,
-} from "./day-5-live";
+import { AttrLab, ContentLab, DomWalk, HtmlView, InsertLab, LivePage } from "./day-5-live";
 
 const two = { gridTemplateColumns: "1fr 1fr" } as const;
 
@@ -92,10 +85,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-dom-shortcuts", "Shortcuts on document", (p) => (
     <Lesson {...p} kicker={K1} title="document already holds shortcuts">
       <div className="ls-cols" style={side("1.25fr 1fr")}>
-        <div className="d2-col" style={{ gap: 14 }}>
-          <HtmlView html={PAGES.doc} />
-          <Demo5View id="doc-props" size="sm" />
-        </div>
+        <Demo5 id="doc-props" size="sm" />
         <Steps
           items={[
             <>
@@ -118,7 +108,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-dom-null", "When is the page ready?", (p) => (
     <Lesson {...p} kicker={K1} title="Select only what already exists">
       <div className="ls-cols" style={side("1.2fr 1fr")}>
-        <Demo id="dom-null" size="sm" label="Script ran on an empty page" />
+        <DomDemo id="dom-null" size="sm" label="Script ran on an empty page" />
         <Callout kind="mistake">
           A script placed before the elements runs before they exist, so the search finds{" "}
           <code>null</code>. Put the script at the end of the body, or use <code>defer</code>.
@@ -130,7 +120,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-dom-id", "getElementById", (p) => (
     <Lesson {...p} kicker={K1} title="getElementById">
       <div className="ls-cols" style={side("1.2fr 1fr")}>
-        <Demo id="dom-id" size="sm" />
+        <DomDemo id="dom-id" size="sm" />
         <Steps
           items={[
             <>
@@ -148,7 +138,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-dom-class-tag", "By class and tag", (p) => (
     <Lesson {...p} kicker={K1} title="getElementsByClassName and getElementsByTagName">
       <div className="ls-cols" style={side("1.2fr 1fr")}>
-        <Demo id="dom-class-tag" size="sm" />
+        <DomDemo id="dom-class-tag" size="sm" />
         <Steps
           items={[
             <>
@@ -166,7 +156,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-dom-name", "getElementsByName", (p) => (
     <Lesson {...p} kicker={K1} title="getElementsByName">
       <div className="ls-cols" style={side("1.2fr 1fr")}>
-        <Demo id="dom-name" size="sm" />
+        <DomDemo id="dom-name" size="sm" />
         <Steps
           items={[
             <>
@@ -182,7 +172,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-dom-query", "querySelector", (p) => (
     <Lesson {...p} kicker={K1} title="querySelector and querySelectorAll">
       <div className="ls-cols" style={side("1.2fr 1fr")}>
-        <Demo id="dom-query" size="sm" />
+        <DomDemo id="dom-query" size="sm" />
         <Steps
           items={[
             <>
@@ -238,7 +228,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-dom-parent", "parent and siblings", (p) => (
     <Lesson {...p} kicker={K1} title="parentNode and sibling elements">
       <div className="ls-cols" style={side("1.2fr 1fr")}>
-        <Demo id="dom-parent-sibling" size="sm" />
+        <DomDemo id="dom-parent-sibling" size="sm" />
         <Steps
           items={[
             <>
@@ -269,7 +259,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-dom-first-last", "First and last child", (p) => (
     <Lesson {...p} kicker={K1} title="Answer: B. #text. Child or element child?">
       <div className="ls-cols" style={side("1.2fr 1fr")}>
-        <Demo id="dom-first-last" size="sm" />
+        <DomDemo id="dom-first-last" size="sm" />
         <Steps
           items={[
             <>
@@ -290,7 +280,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-dom-children", "childNodes vs children", (p) => (
     <Lesson {...p} kicker={K1} title="childNodes, children and childElementCount">
       <div className="ls-cols" style={side("1.2fr 1fr")}>
-        <Demo id="dom-children" size="sm" />
+        <DomDemo id="dom-children" size="sm" />
         <Steps
           items={[
             <>
@@ -345,7 +335,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-dom-solution", "Solution: walk the menu", (p) => (
     <Lesson {...p} kicker={K1} title="Solution: walk the menu">
       <div className="ls-cols" style={side("1.2fr 1fr")}>
-        <Demo id="solution-dom" size="sm" />
+        <DomDemo id="solution-dom" size="sm" />
         <Steps
           items={[
             <>Start with one selected element.</>,
@@ -378,10 +368,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-content-read", "Reading content", (p) => (
     <Lesson {...p} kicker={K2} title="Three ways to read what is inside an element">
       <div className="ls-cols" style={side("1.25fr 1fr")}>
-        <div className="d2-col" style={{ gap: 14 }}>
-          <HtmlView html={`<p id="p1">Hello <b>from</b> HTML</p>`} />
-          <Demo5View id="content-read" size="sm" />
-        </div>
+        <Demo5 id="content-read" size="sm" />
         <Steps
           items={[
             <>
@@ -436,7 +423,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-collections", "HTMLCollection and NodeList", (p) => (
     <Lesson {...p} kicker={K2} title="Two kinds of collection: only one has forEach">
       <div className="ls-cols" style={side("1.25fr 1fr")}>
-        <Demo5View id="collections" size="sm" />
+        <Demo5 id="collections" size="sm" />
         <Steps
           items={[
             <>
@@ -479,7 +466,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-attr-dot", "Dot and brackets", (p) => (
     <Lesson {...p} kicker={K2} title='Properties: img.alt and img["alt"]'>
       <div className="ls-cols" style={side("1.25fr 1fr")}>
-        <Demo5View id="attr-dot" size="sm" />
+        <Demo5 id="attr-dot" size="sm" />
         <Steps
           items={[
             <>
@@ -500,7 +487,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-attr-methods", "Attribute methods", (p) => (
     <Lesson {...p} kicker={K2} title="getAttribute, setAttribute, hasAttribute">
       <div className="ls-cols" style={side("1.25fr 1fr")}>
-        <Demo5View id="attr-methods" size="sm" />
+        <Demo5 id="attr-methods" size="sm" />
         <Table
           cols="1fr"
           head={["method"]}
@@ -521,7 +508,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-attr-remove", "removeAttribute", (p) => (
     <Lesson {...p} kicker={K2} title="removeAttribute">
       <div className="ls-cols" style={side("1.25fr 1fr")}>
-        <Demo5View id="attr-remove" size="sm" />
+        <Demo5 id="attr-remove" size="sm" />
         <Steps
           items={[
             <>
@@ -626,7 +613,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-append-vs", "appendChild vs append", (p) => (
     <Lesson {...p} kicker={K3} title="appendChild or append?">
       <div className="ls-cols" style={side("1.2fr 1fr")}>
-        <Demo5View id="append-vs" size="sm" />
+        <Demo5 id="append-vs" size="sm" />
         <Table
           cols="300px 1fr"
           head={["", "what it does"]}
@@ -644,10 +631,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-insert-intro", "insertAdjacent", (p) => (
     <Lesson {...p} kicker={K3} title="Four places around any element">
       <div className="ls-cols" style={side("1.3fr 1fr")}>
-        <div className="d2-col" style={{ gap: 14 }}>
-          <HtmlView html={PAGES.adjacent} />
-          <Demo5View id="adjacent" size="sm" wrap />
-        </div>
+        <Demo5 id="adjacent" size="sm" wrap />
         <Steps
           items={[
             <>

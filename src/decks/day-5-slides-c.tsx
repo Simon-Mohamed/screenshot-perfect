@@ -17,7 +17,8 @@ import {
 } from "./day-5-bom";
 import { DEMOS5, type Demo5Id } from "./day-5-data";
 import { K7, Table, side } from "./day-5-kit";
-import { Demo5View, PredictPage } from "./day-5-live";
+import { PredictPage } from "./day-5-live";
+import { Demo5 } from "./day-5-pair";
 
 /** One quiz question: the right answer is whatever the demo really prints (verified by tests). */
 export interface QuizSpec {
@@ -127,7 +128,7 @@ export const slidesC: SlideDefinition[] = [
   slide("day-5-bom-window", "window facts", (p) => (
     <Lesson {...p} kicker={K7} title="window.console, window.document, window.alert">
       <div className="ls-cols" style={side("1.2fr 1fr")}>
-        <Demo5View id="bom-window" size="sm" />
+        <Demo5 id="bom-window" size="sm" />
         <Steps
           items={[
             <>
