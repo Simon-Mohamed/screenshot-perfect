@@ -1,12 +1,15 @@
-import { CoverSlide, AwaitingMaterialsSlide, ClosingSlide } from '../presentation/FoundationSlides';
-import type { Deck } from '../presentation/types';
-// IDs belong to content, not position: keep them stable when reordering.
-// Add this day's instructor-supplied materials only in this module.
+import type { Deck } from "../presentation/types";
+import { slidesA } from "./day-6-slides-a";
+import { slidesB } from "./day-6-slides-b";
+import { slidesC } from "./day-6-slides-c";
+
+/**
+ * Day 6: synchronous and asynchronous code, XML and JSON, client / server / API, Ajax with
+ * XMLHttpRequest, cookies and error handling. Every demo really runs (day-6-net.ts: a practice server,
+ * a cookie jar and a virtual clock). IDs belong to content, not position: keep them stable when reordering.
+ */
 export const day6Deck: Deck = {
-  day: 6, title: 'JavaScript · Day 6',
-  slides: [
-    { id: 'day-6-welcome', title: 'JavaScript · Day 6', component: CoverSlide },
-    { id: 'day-6-preparation', title: 'Course preparation', component: AwaitingMaterialsSlide },
-    { id: 'day-6-closing', title: 'See you in the classroom', component: ClosingSlide },
-  ],
+  day: 6,
+  title: "JavaScript · Day 6",
+  slides: [...slidesA, ...slidesB, ...slidesC],
 };

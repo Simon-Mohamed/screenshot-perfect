@@ -16,7 +16,7 @@ export function makeDoc(html: string, title = "ITI Menu"): Document {
 }
 
 /** `innerText` is a layout feature jsdom does not implement; for detached pages it equals textContent. */
-function ensureInnerText() {
+export function ensureInnerText() {
   if (typeof Element === "undefined" || "innerText" in Element.prototype) return;
   Object.defineProperty(Element.prototype, "innerText", {
     configurable: true,
