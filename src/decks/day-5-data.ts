@@ -113,13 +113,10 @@ console.log(snapshot.length);`,
   "attr-dot": {
     html: PAGES.doc,
     code: `var img = document.images[0];
-
 console.log(img.alt);
 console.log(img["alt"]);
-
 img.alt = "Coffee cup";
 console.log(img.alt);
-
 console.log(img.src);
 console.log(img.getAttribute("src"));`,
     out: [
@@ -332,7 +329,6 @@ link.addEventListener("click", function () {
     code: `var div = document.getElementById("div");
 var p = document.getElementById("p");
 var link = document.getElementById("link");
-
 link.addEventListener("click", function () {
     console.log("Link");
 });
@@ -350,7 +346,6 @@ div.addEventListener("click", function () {
     code: `var div = document.getElementById("div");
 var p = document.getElementById("p");
 var link = document.getElementById("link");
-
 div.addEventListener("click", function () {
     console.log("Div (capturing)");
 }, true);
@@ -368,7 +363,6 @@ link.addEventListener("click", function () {
     code: `var div = document.getElementById("div");
 var p = document.getElementById("p");
 var link = document.getElementById("link");
-
 link.addEventListener("click", function () {
     console.log("Link");
 });

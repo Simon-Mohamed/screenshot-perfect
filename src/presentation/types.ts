@@ -2,7 +2,8 @@ import type { ComponentType } from 'react';
 export type DayNumber = 1 | 2 | 3 | 4 | 5 | 6;
 export interface SlideProps { day: DayNumber; number: number; total: number }
 export interface SlideDefinition { id: string; title: string; component: ComponentType<SlideProps> }
-export interface Deck { day: DayNumber; title: string; slides: readonly SlideDefinition[] }
+/** `displayDay` only changes the day number people read; `day` stays the identity (IDs, routes). */
+export interface Deck { day: DayNumber; displayDay?: DayNumber; title: string; slides: readonly SlideDefinition[] }
 export interface DeckSearch { slide?: string; print?: boolean }
 export function validateDeckSearch(raw: Record<string, unknown>): DeckSearch {
   return { ...(typeof raw['slide'] === 'string' ? { slide: raw['slide'] } : {}), ...(raw['print'] === true || raw['print'] === 'true' || raw['print'] === '' ? { print: true } : {}) };

@@ -11,7 +11,8 @@ import { domLabSlides } from "./day-5-lab";
  */
 export const day5Deck: Deck = {
   day: 5,
-  title: "JavaScript · Day 5",
+  displayDay: 4,
+  title: "JavaScript · Day 4",
   slides: (() => {
     const all = [...slidesA, ...slidesB, ...slidesC];
     // the DOM Practice Lab sits after the recap and before the closing slide

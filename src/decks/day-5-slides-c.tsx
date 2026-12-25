@@ -344,13 +344,13 @@ export const slidesC: SlideDefinition[] = [
   )),
 
   slide("day-5-quiz", "Quiz", (p) => (
-    <Lesson {...p} kicker="Day 05 · Practice" title="Predict the output">
+    <Lesson {...p} kicker="Day 04 · Practice" title="Predict the output">
       <Quiz items={QUIZ5} />
     </Lesson>
   )),
 
   slide("day-5-recap", "Recap", (p) => (
-    <Lesson {...p} kicker="Day 05 · Recap" title="Day 5 in one page">
+    <Lesson {...p} kicker="Day 04 · Recap" title="Day 4 in one page">
       <div
         className="ls-cols"
         style={{ gridTemplateColumns: "repeat(3, 1fr)", alignItems: "start" }}
@@ -383,9 +383,9 @@ export const slidesC: SlideDefinition[] = [
   )),
 
   slide("day-5-closing", "Questions", (p) => (
-    <SlideLayout {...p} theme="ink" kicker="Day 05 · Closing">
+    <SlideLayout {...p} theme="ink" kicker="Day 04 · Closing">
       <div className="closing-content">
-        <div className="slide-kicker">End of Day 05</div>
+        <div className="slide-kicker">End of Day 04</div>
         <h2 className="slide-title-lg">
           Questions?
           <br />

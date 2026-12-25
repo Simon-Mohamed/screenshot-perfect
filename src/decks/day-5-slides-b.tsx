@@ -41,45 +41,34 @@ export const slidesB: SlideDefinition[] = [
 
   slide("day-5-event-three-ways", "Three ways to listen", (p) => (
     <Lesson {...p} kicker={K4} title="Three ways to attach a handler">
-      <div className="d5-ways d5-xs">
-        {[
-          {
-            n: "1 · Inline HTML",
-            note: "JavaScript hidden inside HTML. Hard to maintain, avoid it.",
-            el: null,
-            label: "HTML",
-            code: '<button id="btn" onclick="sayHello()">\n  Click me\n</button>',
-          },
-          {
-            n: "2 · DOM property",
-            note: "One handler per event: a second assignment replaces it.",
-            el: '<button id="btn">',
-            label: "JavaScript",
-            code: 'var btn = document.getElementById("btn");\n\nbtn.onclick = function () {\n  console.log("Hello");\n};',
-          },
-          {
-            n: "3 · addEventListener",
-            note: "Add as many as you need. The modern choice.",
-            el: '<button id="btn">',
-            label: "JavaScript",
-            code: 'var btn = document.getElementById("btn");\n\nbtn.addEventListener("click", function () {\n  console.log("Hello");\n});',
-          },
-        ].map((w) => (
-          <div className="d5-way-row" key={w.n}>
-            <div className="d2-col" style={{ gap: 8 }}>
-              <b className="d5-way">{w.n}</b>
-              <small className="d5-hint">{w.note}</small>
-              {w.el && (
-                <div className="d5p-sel">
-                  <code className="d5p-js">btn</code>
-                  <span aria-hidden="true">⟶</span>
-                  <code className="d5p-el">{w.el}</code>
-                </div>
-              )}
-            </div>
-            <Code size="sm" label={w.label} code={w.code} />
-          </div>
-        ))}
+      <div
+        className="ls-cols"
+        style={{ gridTemplateColumns: "repeat(3, 1fr)", alignItems: "start" }}
+      >
+        <div className="d2-col" style={{ gap: 14 }}>
+          <b className="d5-way">1 · Inline HTML</b>
+          <Code
+            size="sm"
+            label="HTML"
+            code={'<button onclick="sayHello()">\n  Click me\n</button>'}
+          />
+          <small className="d5-hint">
+            JavaScript hidden inside HTML. Hard to maintain, avoid it.
+          </small>
+        </div>
+        <div className="d2-col" style={{ gap: 14 }}>
+          <b className="d5-way">2 · DOM property</b>
+          <Code size="sm" code={'btn.onclick = function () {\n    console.log("Hello");\n};'} />
+          <small className="d5-hint">One handler per event: a second assignment replaces it.</small>
+        </div>
+        <div className="d2-col" style={{ gap: 14 }}>
+          <b className="d5-way">3 · addEventListener</b>
+          <Code
+            size="sm"
+            code={'btn.addEventListener("click", function () {\n    console.log("Hello");\n});'}
+          />
+          <small className="d5-hint">Add as many as you need. The modern choice.</small>
+        </div>
       </div>
     </Lesson>
   )),
@@ -210,7 +199,7 @@ export const slidesB: SlideDefinition[] = [
             { title: "3 · Bubbling", text: "Back up, to every ancestor" },
           ]}
         />
-        <Demo5 id="prop-bubble" size="sm" />
+        <Demo5 strip={false} id="prop-bubble" size="sm" />
       </div>
     </Lesson>
   )),
@@ -224,7 +213,7 @@ export const slidesB: SlideDefinition[] = [
   slide("day-5-prop-capture", "Listening while capturing", (p) => (
     <Lesson {...p} kicker={K5} title="Pass true to listen on the way down">
       <div className="ls-cols" style={side("1.7fr 1fr")}>
-        <Demo5 id="prop-capture" size="sm" />
+        <Demo5 strip={false} id="prop-capture" size="sm" />
         <Steps
           items={[
             <>
@@ -242,7 +231,7 @@ export const slidesB: SlideDefinition[] = [
   slide("day-5-prop-stop", "stopPropagation", (p) => (
     <Lesson {...p} kicker={K5} title="stopPropagation ends the trip">
       <div className="ls-cols" style={side("1.7fr 1fr")}>
-        <Demo5 id="prop-stop" size="sm" />
+        <Demo5 strip={false} id="prop-stop" size="sm" />
         <Steps
           items={[
             <>
@@ -259,7 +248,7 @@ export const slidesB: SlideDefinition[] = [
   slide("day-5-prop-target", "target and currentTarget", (p) => (
     <Lesson {...p} kicker={K5} title="e.target and e.currentTarget">
       <div className="ls-cols" style={side("1.7fr 1fr")}>
-        <Demo5 id="prop-target" size="sm" />
+        <Demo5 strip={false} id="prop-target" size="sm" />
         <Table
           cols="260px 1fr"
           head={["", "is"]}

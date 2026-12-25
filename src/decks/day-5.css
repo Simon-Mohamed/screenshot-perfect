@@ -686,24 +686,6 @@
   font-size: 17px;
   padding: 2px 8px;
 }
-.d5p .ls-code {
-  padding: 16px 24px;
-}
-.d5p .ls-code pre {
-  font-size: 22px;
-  line-height: 1.38;
-}
-.d5p .ls-out pre {
-  font-size: 21px;
-}
-.d5p .ls-out {
-  padding-top: 10px;
-  gap: 6px;
-}
-.d5p .d1-code-sm .d1-ln,
-.d5p .d1-code-sm .d1-ln-src {
-  font-size: 21px;
-}
 .d5p-preview {
   max-height: 96px;
   margin-top: 6px;
@@ -730,13 +712,6 @@
   gap: 28px;
   align-items: center;
 }
-.d5-xs .ls-code {
-  padding: 14px 24px;
-}
-.d5-xs .ls-code pre {
-  font-size: 22px;
-  line-height: 1.38;
-}
 .d5-actions code {
   font-size: 20px;
   padding: 0 14px;
@@ -744,4 +719,35 @@
 .d5-actions {
   gap: 8px 10px;
   margin-top: -6px;
+}
+
+/* the HTML | JavaScript tabs sit in the code card's header, so the card alone is the column's height
+   and the explanation beside it is centred on the card */
+.d5p {
+  position: relative;
+}
+.d5p > .d1-seg {
+  position: absolute;
+  top: 10px;
+  right: 18px;
+  z-index: 2;
+}
+/* the user-action strip lives inside the card, bottom right, so it never takes height from it */
+.d2-col:has(> .d5p) {
+  position: relative;
+}
+.d2-col:has(> .d5p) > .d5-actions {
+  position: absolute;
+  right: 24px;
+  bottom: 20px;
+  margin: 0;
+  flex-wrap: nowrap;
+}
+.d2-col:has(> .d5p) > .d5-actions .slide-kicker {
+  color: #fff;
+  opacity: 0.8;
+  font-size: 16px;
+}
+.d5p .ls-code {
+  padding-block: 16px;
 }

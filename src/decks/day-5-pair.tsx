@@ -33,6 +33,7 @@ export function Pair({
   label,
   outLabel,
   defaultTab = "js",
+  strip: showStrip = true,
 }: {
   html: string;
   code: string;
@@ -42,6 +43,7 @@ export function Pair({
   label?: string;
   outLabel?: string;
   defaultTab?: "html" | "js";
+  strip?: boolean;
 }) {
   const [tab, setTab] = useState<"html" | "js">(defaultTab);
   const [when, setWhen] = useState<"before" | "after">("before");
@@ -98,23 +100,25 @@ export function Pair({
 
   return (
     <div className="d5p">
-      <div className="d5p-strip" aria-label="Selector to element">
-        {uniq.length > 0 ? (
-          uniq.slice(0, actions.length > 0 && size === "sm" ? 1 : 3).map((s, i) => (
-            <div key={i} className="d5p-sel">
-              <code className="d5p-js">{s.call}</code>
-              <span aria-hidden="true">⟶</span>
-              <code className={`d5p-el ${s.count === 0 ? "is-null" : ""}`}>{strip(s)}</code>
+      {showStrip && (
+        <div className="d5p-strip" aria-label="Selector to element">
+          {uniq.length > 0 ? (
+            uniq.slice(0, actions.length > 0 && size === "sm" ? 1 : 3).map((s, i) => (
+              <div key={i} className="d5p-sel">
+                <code className="d5p-js">{s.call}</code>
+                <span aria-hidden="true">⟶</span>
+                <code className={`d5p-el ${s.count === 0 ? "is-null" : ""}`}>{strip(s)}</code>
+              </div>
+            ))
+          ) : (
+            <div className="d5p-sel">
+              <code className="d5p-js">
+                {empty ? "the page has no elements" : "no element is selected"}
+              </code>
             </div>
-          ))
-        ) : (
-          <div className="d5p-sel">
-            <code className="d5p-js">
-              {empty ? "the page has no elements" : "no element is selected"}
-            </code>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
       <Seg
         label="view"
         value={tab}
@@ -218,15 +222,24 @@ export function DomDemo({
   size = "sm",
   label,
   wrap = false,
+  strip = true,
 }: {
   id: DemoId;
   size?: "sm" | "md";
   label?: string;
   wrap?: boolean;
+  strip?: boolean;
 }) {
   const d = DEMOS[id] as { html?: string; code: string; out: string[] };
   const pair = (
-    <Pair html={d.html ?? ""} code={d.code} out={d.out} size={size} {...(label ? { label } : {})} />
+    <Pair
+      html={d.html ?? ""}
+      code={d.code}
+      out={d.out}
+      size={size}
+      strip={strip}
+      {...(label ? { label } : {})}
+    />
   );
   return wrap ? <div className="ls-wrapout">{pair}</div> : pair;
 }
@@ -238,12 +251,14 @@ export function Demo5({
   wrap = false,
   label,
   outLabel,
+  strip = true,
 }: {
   id: Demo5Id;
   size?: "sm" | "md";
   wrap?: boolean;
   label?: string;
   outLabel?: string;
+  strip?: boolean;
 }) {
   const d = DEMOS5[id] as {
     kind?: string;
@@ -272,6 +287,7 @@ export function Demo5({
         out={d.out}
         actions={actions}
         size={size}
+        strip={strip}
         {...(label ? { label } : {})}
         {...(outLabel ? { outLabel } : {})}
       />
