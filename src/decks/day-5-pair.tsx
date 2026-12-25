@@ -33,7 +33,6 @@ export function Pair({
   label,
   outLabel,
   defaultTab = "js",
-  strip: showStrip = true,
 }: {
   html: string;
   code: string;
@@ -43,7 +42,6 @@ export function Pair({
   label?: string;
   outLabel?: string;
   defaultTab?: "html" | "js";
-  strip?: boolean;
 }) {
   const [tab, setTab] = useState<"html" | "js">(defaultTab);
   const [when, setWhen] = useState<"before" | "after">("before");
@@ -82,41 +80,23 @@ export function Pair({
     };
   }, [t]);
 
-  /** The rendered page with the selected elements outlined. */
-  const render = (root: Element, picked: readonly Element[]) => {
-    const list = Array.from(root.querySelectorAll("*"));
-    const c = root.cloneNode(true) as Element;
-    const copy = Array.from(c.querySelectorAll("*"));
-    picked.forEach((e) => copy[list.indexOf(e)]?.classList.add("d5p-hit"));
-    return c.innerHTML;
-  };
-
-  const uniq = t
-    ? t.selections.filter((s, i, all) => all.findIndex((x) => x.call === s.call) === i)
-    : [];
   const empty = html.trim() === "";
   const text = (ls: { text: string }[]) =>
     ls.length ? ls.map((l) => l.text).join("\n") : "(empty page)";
 
   return (
     <div className="d5p">
-      {showStrip && (
-        <div className="d5p-strip" aria-label="Selector to element">
-          {uniq.length > 0 ? (
-            uniq.slice(0, actions.length > 0 && size === "sm" ? 1 : 3).map((s, i) => (
-              <div key={i} className="d5p-sel">
-                <code className="d5p-js">{s.call}</code>
-                <span aria-hidden="true">⟶</span>
-                <code className={`d5p-el ${s.count === 0 ? "is-null" : ""}`}>{strip(s)}</code>
-              </div>
-            ))
-          ) : (
-            <div className="d5p-sel">
-              <code className="d5p-js">
-                {empty ? "the page has no elements" : "no element is selected"}
-              </code>
-            </div>
-          )}
+      {tab === "html" && view?.differs && (
+        <div className="d5p-when">
+          <Seg
+            label="page"
+            value={when}
+            onChange={setWhen}
+            options={[
+              { id: "before", label: "Before" },
+              { id: "after", label: "After" },
+            ]}
+          />
         </div>
       )}
       <Seg
@@ -138,79 +118,33 @@ export function Pair({
             {...(out.length ? { out: [...out] } : {})}
           />
         </div>
-        <div className={`d5p-pane ${tab === "html" ? "" : "is-off"}`} aria-hidden={tab !== "html"}>
-          {view && t && (
-            <div className="d5p-htmlpane">
-              {view.differs && (
-                <Seg
-                  label="page"
-                  value={when}
-                  onChange={setWhen}
-                  options={[
-                    { id: "before", label: "Before the code" },
-                    { id: "after", label: "After the code" },
-                  ]}
-                />
-              )}
-              <div className="d5p-stack">
-                {(["before", "after"] as const).map((w) => {
-                  const lines = w === "before" ? view.b : view.a;
-                  const hot = w === "before" ? view.bHot : view.aHot;
-                  const tags = w === "before" ? view.bTags : view.aTags;
-                  const root = w === "before" ? t.before : t.after;
-                  const shown = view.differs ? when === w : w === "before";
-                  const fresh = w === "after" ? view.changed : [];
-                  const folded = foldLines(lines, [...hot, ...fresh]);
-                  return (
-                    <div
-                      key={w}
-                      className={`d5p-pane ${shown ? "" : "is-off"}`}
-                      aria-hidden={!shown}
-                    >
-                      <CodeView
-                        size={size}
-                        code={folded.text}
-                        file={w === "before" ? "HTML" : "HTML after the code"}
-                        label="HTML"
-                        hot={folded.hot}
-                        tags={Object.fromEntries(
-                          [...Object.keys(tags).map(Number), ...fresh]
-                            .filter((n) => (lines[n - 1]?.text.length ?? 99) <= 30)
-                            .map((n) => [
-                              folded.at(n),
-                              fresh.includes(n) && !tags[n] ? "changed" : tags[n],
-                            ])
-                            .filter(([n]) => n),
-                        )}
-                      />
-                      {!empty &&
-                        folded.text.split("\n").length <= 5 &&
-                        !(size === "sm" && actions.length > 0) && (
-                          <div className="d5p-preview">
-                            <span className="slide-kicker">How it looks</span>
-                            <div
-                              className="d5p-render"
-                              dangerouslySetInnerHTML={{
-                                __html: render(
-                                  root,
-                                  w === "before"
-                                    ? elementsAt(
-                                        t.before,
-                                        t.selections.flatMap((x) => x.at),
-                                      )
-                                    : t.selections.flatMap((x) => x.els),
-                                ),
-                              }}
-                            />
-                          </div>
-                        )}
-                    </div>
-                  );
-                })}
-              </div>
+        {(["before", "after"] as const).map((w) => {
+          if (!view || !t) return null;
+          const lines = w === "before" ? view.b : view.a;
+          const hot = w === "before" ? view.bHot : view.aHot;
+          const tags = w === "before" ? view.bTags : view.aTags;
+          const shown = tab === "html" && (view.differs ? when === w : w === "before");
+          if (w === "after" && !view.differs) return null;
+          const fresh = w === "after" ? view.changed : [];
+          const folded = foldLines(lines, [...hot, ...fresh]);
+          return (
+            <div key={w} className={`d5p-pane ${shown ? "" : "is-off"}`} aria-hidden={!shown}>
+              <CodeView
+                size={size}
+                code={empty ? "(empty page)" : folded.text}
+                file={w === "before" ? "HTML" : "HTML after the code"}
+                label="HTML"
+                hot={folded.hot}
+                tags={Object.fromEntries(
+                  [...Object.keys(tags).map(Number), ...fresh]
+                    .filter((n) => (lines[n - 1]?.text.length ?? 99) <= 30)
+                    .map((n) => [folded.at(n), fresh.includes(n) && !tags[n] ? "changed" : tags[n]])
+                    .filter(([n]) => n),
+                )}
+              />
             </div>
-          )}
-        </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -222,13 +156,11 @@ export function DomDemo({
   size = "sm",
   label,
   wrap = false,
-  strip = true,
 }: {
   id: DemoId;
   size?: "sm" | "md";
   label?: string;
   wrap?: boolean;
-  strip?: boolean;
 }) {
   const d = DEMOS[id] as { html?: string; code: string; out: string[] };
   const pair = (
@@ -237,7 +169,7 @@ export function DomDemo({
       code={d.code}
       out={d.out}
       size={size}
-      strip={strip}
+
       {...(label ? { label } : {})}
     />
   );
@@ -251,14 +183,12 @@ export function Demo5({
   wrap = false,
   label,
   outLabel,
-  strip = true,
 }: {
   id: Demo5Id;
   size?: "sm" | "md";
   wrap?: boolean;
   label?: string;
   outLabel?: string;
-  strip?: boolean;
 }) {
   const d = DEMOS5[id] as {
     kind?: string;
@@ -287,18 +217,10 @@ export function Demo5({
         out={d.out}
         actions={actions}
         size={size}
-        strip={strip}
+
         {...(label ? { label } : {})}
         {...(outLabel ? { outLabel } : {})}
       />
-      {actions.length > 0 && (
-        <div className="d5-actions">
-          <span className="slide-kicker">Then the user does</span>
-          {actions.map((a, i) => (
-            <code key={i}>{a}</code>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

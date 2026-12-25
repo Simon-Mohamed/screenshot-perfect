@@ -751,3 +751,41 @@
 .d5p .ls-code {
   padding-block: 16px;
 }
+
+/* tabs: readable on the dark card, and the active one always matches the visible code */
+.d5p > .d1-seg {
+  background: #fff;
+  border-color: #fff;
+}
+.d5p > .d1-seg button {
+  color: var(--ink);
+}
+.d5p > .d1-seg button.is-on {
+  background: var(--primary);
+  color: #fff;
+}
+.d5p-when {
+  position: absolute;
+  top: 10px;
+  right: 300px;
+  z-index: 2;
+}
+.d5p-when .d1-seg {
+  background: #fff;
+  border-color: #fff;
+}
+.d5p-when .d1-seg button {
+  color: var(--ink);
+}
+.d5p-when .d1-seg button.is-on {
+  background: var(--ink);
+  color: #fff;
+}
+/* both tabs share one fixed card: the shorter snippet leaves empty room inside it */
+.d5p-stack > .d5p-pane {
+  display: flex;
+}
+.d5p-stack > .d5p-pane > * {
+  flex: 1;
+  min-width: 0;
+}

@@ -199,7 +199,7 @@ export const slidesB: SlideDefinition[] = [
             { title: "3 · Bubbling", text: "Back up, to every ancestor" },
           ]}
         />
-        <Demo5 strip={false} id="prop-bubble" size="sm" />
+        <Demo5 id="prop-bubble" size="sm" />
       </div>
     </Lesson>
   )),
@@ -213,7 +213,7 @@ export const slidesB: SlideDefinition[] = [
   slide("day-5-prop-capture", "Listening while capturing", (p) => (
     <Lesson {...p} kicker={K5} title="Pass true to listen on the way down">
       <div className="ls-cols" style={side("1.7fr 1fr")}>
-        <Demo5 strip={false} id="prop-capture" size="sm" />
+        <Demo5 id="prop-capture" size="sm" />
         <Steps
           items={[
             <>
@@ -231,7 +231,7 @@ export const slidesB: SlideDefinition[] = [
   slide("day-5-prop-stop", "stopPropagation", (p) => (
     <Lesson {...p} kicker={K5} title="stopPropagation ends the trip">
       <div className="ls-cols" style={side("1.7fr 1fr")}>
-        <Demo5 strip={false} id="prop-stop" size="sm" />
+        <Demo5 id="prop-stop" size="sm" />
         <Steps
           items={[
             <>
@@ -248,7 +248,7 @@ export const slidesB: SlideDefinition[] = [
   slide("day-5-prop-target", "target and currentTarget", (p) => (
     <Lesson {...p} kicker={K5} title="e.target and e.currentTarget">
       <div className="ls-cols" style={side("1.7fr 1fr")}>
-        <Demo5 strip={false} id="prop-target" size="sm" />
+        <Demo5 id="prop-target" size="sm" />
         <Table
           cols="260px 1fr"
           head={["", "is"]}

@@ -86,7 +86,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-dom-shortcuts", "Shortcuts on document", (p) => (
     <Lesson {...p} kicker={K1} title="document already holds shortcuts">
       <div className="ls-cols" style={side("1.25fr 1fr")}>
-        <Demo5 strip={false} id="doc-props" size="sm" />
+        <Demo5 id="doc-props" size="sm" />
         <Steps
           items={[
             <>
@@ -109,7 +109,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-dom-null", "When is the page ready?", (p) => (
     <Lesson {...p} kicker={K1} title="Select only what already exists">
       <div className="ls-cols" style={side("1.2fr 1fr")}>
-        <DomDemo strip={false} id="dom-null" size="sm" label="Script ran on an empty page" />
+        <DomDemo id="dom-null" size="sm" label="Script ran on an empty page" />
         <Callout kind="mistake">
           A script placed before the elements runs before they exist, so the search finds{" "}
           <code>null</code>. Put the script at the end of the body, or use <code>defer</code>.
@@ -121,7 +121,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-dom-id", "getElementById", (p) => (
     <Lesson {...p} kicker={K1} title="getElementById">
       <div className="ls-cols" style={side("1.2fr 1fr")}>
-        <DomDemo strip={false} id="dom-id" size="sm" />
+        <DomDemo id="dom-id" size="sm" />
         <Steps
           items={[
             <>
@@ -157,7 +157,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-dom-name", "getElementsByName", (p) => (
     <Lesson {...p} kicker={K1} title="getElementsByName">
       <div className="ls-cols" style={side("1.2fr 1fr")}>
-        <DomDemo strip={false} id="dom-name" size="sm" />
+        <DomDemo id="dom-name" size="sm" />
         <Steps
           items={[
             <>
@@ -173,7 +173,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-dom-query", "querySelector", (p) => (
     <Lesson {...p} kicker={K1} title="querySelector and querySelectorAll">
       <div className="ls-cols" style={side("1.2fr 1fr")}>
-        <DomDemo strip={false} id="dom-query" size="sm" />
+        <DomDemo id="dom-query" size="sm" />
         <Steps
           items={[
             <>
@@ -229,7 +229,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-dom-parent", "parent and siblings", (p) => (
     <Lesson {...p} kicker={K1} title="parentNode and sibling elements">
       <div className="ls-cols" style={side("1.2fr 1fr")}>
-        <DomDemo strip={false} id="dom-parent-sibling" size="sm" />
+        <DomDemo id="dom-parent-sibling" size="sm" />
         <Steps
           items={[
             <>
@@ -260,7 +260,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-dom-first-last", "First and last child", (p) => (
     <Lesson {...p} kicker={K1} title="Answer: B. #text. Child or element child?">
       <div className="ls-cols" style={side("1.2fr 1fr")}>
-        <DomDemo strip={false} id="dom-first-last" size="sm" />
+        <DomDemo id="dom-first-last" size="sm" />
         <Steps
           items={[
             <>
@@ -281,7 +281,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-dom-children", "childNodes vs children", (p) => (
     <Lesson {...p} kicker={K1} title="childNodes, children and childElementCount">
       <div className="ls-cols" style={side("1.2fr 1fr")}>
-        <DomDemo strip={false} id="dom-children" size="sm" />
+        <DomDemo id="dom-children" size="sm" />
         <Steps
           items={[
             <>
@@ -336,7 +336,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-dom-solution", "Solution: walk the menu", (p) => (
     <Lesson {...p} kicker={K1} title="Solution: walk the menu">
       <div className="ls-cols" style={side("1.2fr 1fr")}>
-        <DomDemo strip={false} id="solution-dom" size="sm" />
+        <DomDemo id="solution-dom" size="sm" />
         <Steps
           items={[
             <>Start with one selected element.</>,
@@ -427,7 +427,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-collections", "HTMLCollection and NodeList", (p) => (
     <Lesson {...p} kicker={K2} title="Two kinds of collection: only one has forEach">
       <div className="ls-cols" style={side("1.25fr 1fr")}>
-        <Demo5 strip={false} id="collections" size="sm" />
+        <Demo5 id="collections" size="sm" />
         <Steps
           items={[
             <>
@@ -470,7 +470,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-attr-dot", "Dot and brackets", (p) => (
     <Lesson {...p} kicker={K2} title='Properties: img.alt and img["alt"]'>
       <div className="ls-cols" style={side("1.25fr 1fr")}>
-        <Demo5 strip={false} id="attr-dot" size="sm" />
+        <Demo5 id="attr-dot" size="sm" />
         <Steps
           items={[
             <>
@@ -512,7 +512,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-attr-remove", "removeAttribute", (p) => (
     <Lesson {...p} kicker={K2} title="removeAttribute">
       <div className="ls-cols" style={side("1.25fr 1fr")}>
-        <Demo5 strip={false} id="attr-remove" size="sm" />
+        <Demo5 id="attr-remove" size="sm" />
         <Steps
           items={[
             <>
@@ -617,7 +617,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-append-vs", "appendChild vs append", (p) => (
     <Lesson {...p} kicker={K3} title="appendChild or append?">
       <div className="ls-cols" style={side("1.2fr 1fr")}>
-        <Demo5 strip={false} id="append-vs" size="sm" />
+        <Demo5 id="append-vs" size="sm" />
         <Table
           cols="300px 1fr"
           head={["", "what it does"]}
@@ -635,7 +635,7 @@ export const slidesA: SlideDefinition[] = [
   slide("day-5-insert-intro", "insertAdjacent", (p) => (
     <Lesson {...p} kicker={K3} title="Four places around any element">
       <div className="ls-cols" style={side("1.3fr 1fr")}>
-        <Demo5 strip={false} id="adjacent" size="sm" wrap />
+        <Demo5 id="adjacent" size="sm" wrap />
         <Steps
           items={[
             <>

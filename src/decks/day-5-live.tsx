@@ -4,7 +4,7 @@ import { Btn, Choice, CodeEditor, CodeView, Seg, StepBar, Terminal } from "./day
 import type { Frame } from "./day-2-walk";
 import { Walk } from "./day-2-walk";
 import { DEMOS5, PAGES, type Demo5Id } from "./day-5-data";
-import { format, makeConsole, makeDoc, runOnPage, scopedDocument } from "./day-5-run";
+import { act, format, makeConsole, makeDoc, runOnPage, scopedDocument } from "./day-5-run";
 import { prettyHtml } from "./day-5-pair-run";
 import "./day-3.css";
 import "./day-5.css";
@@ -99,7 +99,6 @@ export function Demo5View({
   outLabel?: string;
 }) {
   const d = DEMOS5[id];
-  const actions = "actions" in d ? (d.actions as string[]) : [];
   return (
     <div className={`d2-col ${wrap ? "ls-wrapout" : ""}`} style={{ gap: 10 }}>
       <Code
@@ -109,14 +108,6 @@ export function Demo5View({
         {...(outLabel ? { outLabel } : {})}
         {...(!hideOut && d.out.length ? { out: d.out } : {})}
       />
-      {actions.length > 0 && (
-        <div className="d5-actions">
-          <span className="slide-kicker">Then the user does</span>
-          {actions.map((a, i) => (
-            <code key={i}>{a}</code>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
@@ -206,7 +197,8 @@ export function LivePage({
   const v = variants[Math.min(vi, variants.length - 1)] as PageVariant;
   const code = codes[v.id] ?? v.code;
 
-  const run = (src: string) => {
+  /** `replay`: the Run button also performs the clicks / typing the demo needs, so its output appears. */
+  const run = (src: string, replay = false) => {
     const el = root.current;
     if (!el) return;
     el.innerHTML = html;
@@ -220,7 +212,18 @@ export function LivePage({
     } as unknown as string[];
     setLines([]);
     setNav(undefined);
-    setError(runOnPage(src, el, feed));
+    const err = runOnPage(src, el, feed);
+    const steps = (DEMOS5[v.id as Demo5Id] as { actions?: string[] } | undefined)?.actions ?? [];
+    if (replay && !err) {
+      for (const a of steps) {
+        try {
+          act(el, a);
+        } catch {
+          /* the edited code removed what the step needs: leave the page as it is */
+        }
+      }
+    }
+    setError(err);
     setTick((t) => t + 1);
   };
 
@@ -275,13 +278,13 @@ export function LivePage({
           />
         </div>
         <div className="d2-row" style={{ gap: 10 }}>
-          <Btn primary onClick={() => run(code)}>
+          <Btn primary onClick={() => run(code, true)}>
             ▶ Run
           </Btn>
           <Btn
             onClick={() => {
               setCodes((p) => ({ ...p, [v.id]: v.code }));
-              run(v.code);
+              run(v.code, true);
             }}
           >
             Reset
