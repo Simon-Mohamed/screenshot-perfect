@@ -1,0 +1,124 @@
+/* Day 5 DOM Lab: reuses the Day 3 lab shell (.d3l-*); only the page-specific bits live here. */
+.d5l-spec {
+  background: var(--lv);
+  border: 3px solid var(--lvd);
+  border-radius: 18px;
+  padding: 10px 16px;
+}
+.d5l-spec p {
+  margin: 0 0 8px;
+  font-size: 20px;
+  line-height: 1.35;
+}
+.d5l-spec dl {
+  display: grid;
+  grid-template-columns: 86px 1fr;
+  gap: 4px 12px;
+  margin: 0;
+  align-items: center;
+}
+.d5l-spec dt {
+  font: 700 17px var(--font-sans, inherit);
+  color: #fff;
+  text-align: center;
+  border-radius: 6px;
+  padding: 1px 0;
+}
+.d5l-spec dt.in {
+  background: oklch(0.6 0.15 150);
+}
+.d5l-spec dt.out {
+  background: oklch(0.55 0.15 250);
+}
+.d5l-spec dt.note {
+  background: oklch(0.65 0.16 55);
+}
+.d5l-spec dd {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
+}
+.d5l-task {
+  grid-template-columns: 720px 1fr;
+}
+.d5l-edit {
+  max-height: 300px;
+}
+.d5l-view {
+  margin-left: auto;
+}
+.d5l-stack {
+  display: grid;
+}
+.d5l-stack > * {
+  grid-area: 1 / 1;
+  height: 190px;
+  min-width: 0;
+}
+.d5l-stack > .is-off {
+  visibility: hidden;
+  pointer-events: none;
+}
+.d5l-console {
+  overflow: auto;
+}
+.d5l-page {
+  font-size: 22px;
+}
+.d5l-page input[type="text"] {
+  width: 210px;
+  font-size: 22px;
+  padding: 4px 10px;
+  margin: 0 0 6px;
+}
+.d5l-page button {
+  font-size: 22px;
+  padding: 6px 16px;
+}
+.d5l-page .lights {
+  display: flex;
+  gap: 22px;
+  margin: 10px 0 2px;
+}
+.d5l-page .light {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #808080;
+  display: inline-block;
+}
+.d5l-page .light.on {
+  background: #ffc000;
+}
+.d5l-page .big {
+  font-size: 30px;
+  font-weight: 700;
+  margin: 8px 0;
+  min-height: 1.3em;
+}
+.d5l-page .hit {
+  background: var(--primary);
+  color: #fff;
+  border-radius: 4px;
+}
+.d5l-page .err {
+  color: var(--primary);
+  font-size: 18px;
+  margin-left: 8px;
+}
+.d5l-page table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 8px;
+  font-size: 20px;
+}
+.d5l-page th,
+.d5l-page td {
+  border: 2px solid var(--ink);
+  padding: 2px 10px;
+  text-align: left;
+}
+.d5l-page td button {
+  font-size: 16px;
+  padding: 1px 10px;
+}
