@@ -1,0 +1,716 @@
+/* Day 4 widgets (.d4-*). Built on the Day 1/2 kit (.d1-*, .d2-*); same ink + crimson identity. */
+.d4-machine {
+  display: flex;
+  gap: 18px;
+  align-items: stretch;
+  min-width: 0;
+}
+.d4-colhead {
+  font: 700 17px/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  color: var(--primary);
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.d4-colhead small {
+  color: var(--muted-foreground);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.d4-stackcol {
+  width: 330px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+}
+.d4-stack {
+  flex: 1;
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  background: var(--card);
+  min-height: 330px;
+  overflow: hidden;
+}
+.d4-ec {
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--ink-foreground);
+  animation: d1-pop 0.4s both;
+  overflow: hidden;
+}
+.d4-ec.is-global {
+  background: oklch(0.88 0.1 95);
+  color: var(--ink);
+  border-color: oklch(0.55 0.1 85);
+}
+.d4-ec.is-top {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 30%, transparent);
+}
+.d4-ec-head {
+  font: 700 19px/1 var(--font-mono);
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+}
+.d4-ec-head i {
+  font: 600 13px var(--font-mono);
+  color: var(--primary-soft);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-style: normal;
+}
+.d4-ec-vars {
+  background: var(--card);
+  color: var(--ink);
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.d4-var {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font: 600 19px/1.25 var(--font-mono);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+.d4-var b {
+  font-weight: 700;
+}
+.d4-var.st-undef b,
+.d4-var.st-empty span {
+  color: var(--muted-foreground);
+}
+.d4-var.st-tdz {
+  background: oklch(0.93 0.06 25);
+}
+.d4-var.st-tdz b {
+  color: var(--primary);
+}
+.d4-var.st-fn b {
+  color: oklch(0.45 0.14 250);
+}
+.d4-var.st-ref b {
+  color: oklch(0.45 0.14 150);
+}
+.d4-var.is-new {
+  animation: d4-flash 1.1s ease both;
+}
+@keyframes d4-flash {
+  0% {
+    background: oklch(0.85 0.17 150);
+    transform: scale(1.04);
+  }
+  100% {
+    background: transparent;
+    transform: none;
+  }
+}
+.d4-heapcol {
+  width: 250px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+}
+.d4-heap {
+  flex: 1;
+  border: 4px dashed var(--ink);
+  border-radius: 18px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 330px;
+}
+.d4-obj {
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  padding: 8px 12px;
+  background: var(--card);
+  font: 600 19px/1.3 var(--font-mono);
+  animation: d1-pop 0.4s both;
+}
+.d4-obj.is-closure {
+  background: oklch(0.93 0.09 95);
+  border-color: oklch(0.55 0.1 85);
+}
+.d4-obj-row {
+  color: var(--foreground);
+  font-weight: 500;
+}
+.d4-sidecol {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.d4-chain {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.d4-chain .d4-colhead {
+  width: 100%;
+}
+.d4-link {
+  font: 700 19px var(--font-mono);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 12px;
+  background: var(--primary-soft);
+  animation: d1-pop 0.35s both;
+}
+.d4-link + .d4-link::before {
+  content: "→ ";
+  color: var(--primary);
+}
+
+/* pipeline */
+.d4-pipe {
+  position: relative;
+  display: flex;
+  gap: 18px;
+  align-items: stretch;
+  padding: 14px 0 26px;
+}
+.d4-pipe-src {
+  background: var(--ink);
+  color: var(--ink-foreground);
+  border-radius: 20px;
+  padding: 14px 18px;
+  font: 600 21px var(--font-mono);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: center;
+  width: 250px;
+}
+.d4-pipe-src small {
+  color: var(--primary-soft);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.d4-stage {
+  flex: 1;
+  border: 4px solid color-mix(in oklab, var(--ink) 25%, transparent);
+  border-radius: 20px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: all 0.35s;
+  background: var(--card);
+}
+.d4-stage b {
+  font: 700 30px var(--font-display);
+  color: var(--muted-foreground);
+}
+.d4-stage span {
+  font: 700 28px var(--font-display);
+}
+.d4-stage small {
+  font: 500 19px var(--font-mono);
+  color: var(--muted-foreground);
+}
+.d4-stage.is-on {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  transform: translateY(-8px);
+  box-shadow: 0 18px 30px -18px var(--primary);
+}
+.d4-stage.is-on b {
+  color: var(--primary);
+}
+.d4-stage.is-done {
+  border-color: var(--ink);
+}
+.d4-runner {
+  position: absolute;
+  bottom: 0;
+  color: var(--primary);
+  font-size: 26px;
+  transition: left 0.5s ease;
+  transform: translateX(-50%);
+}
+
+/* race */
+.d4-race {
+  border: 4px solid var(--ink);
+  border-radius: 20px;
+  padding: 14px 20px;
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.d4-race-axis {
+  font: 600 17px var(--font-mono);
+  color: var(--muted-foreground);
+  text-align: right;
+}
+.d4-race-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.d4-race-row label {
+  width: 170px;
+  font: 600 20px var(--font-mono);
+}
+.d4-race-track {
+  position: relative;
+  flex: 1;
+  height: 24px;
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+  border-radius: 8px;
+}
+.d4-bar {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 8px;
+  background: var(--primary);
+  transition: width 0.25s linear;
+}
+.d4-bar.is-prep {
+  background: var(--ink);
+}
+.d4-bar.is-fast {
+  background: oklch(0.6 0.16 150);
+}
+
+/* parse */
+.d4-parse {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+}
+.d4-parse > .d2-col {
+  width: 560px;
+  flex: none;
+}
+.d4-tokens {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.d4-tok {
+  border: 4px solid var(--ink);
+  border-radius: 16px;
+  padding: 10px 16px;
+  background: var(--card);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  transition:
+    transform 0.2s,
+    background 0.2s;
+}
+.d4-tok code {
+  font: 700 32px var(--font-mono);
+}
+.d4-tok small {
+  font: 600 16px var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.d4-tok.is-on {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+  transform: translateY(-6px);
+}
+.d4-tok.is-on small {
+  color: #fff;
+}
+.d4-json {
+  flex: 1;
+  margin: 0;
+  background: var(--ink);
+  color: var(--ink-foreground);
+  border-radius: 22px;
+  border-left: 12px solid var(--primary);
+  padding: 14px 22px;
+  font: 500 18px/1.38 var(--font-mono);
+  min-width: 0;
+}
+.d4-json div {
+  border-radius: 6px;
+  padding: 0 6px;
+  transition: background 0.25s;
+}
+.d4-json .is-hit {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+/* hot */
+.d4-heat {
+  border: 4px solid var(--ink);
+  border-radius: 20px;
+  padding: 14px 20px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 16px;
+  font: 600 24px var(--font-sans);
+  background: var(--card);
+  transition: background 0.4s;
+}
+.d4-heat b {
+  font: 700 40px var(--font-mono);
+}
+.d4-heat-bar {
+  grid-column: 1 / -1;
+  height: 18px;
+  background: color-mix(in oklab, var(--ink) 10%, transparent);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.d4-heat-bar i {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  transition: width 0.3s;
+}
+.d4-heat em {
+  grid-column: 1 / -1;
+  font-style: normal;
+  font-size: 22px;
+  color: var(--muted-foreground);
+}
+.d4-heat.is-hot {
+  background: oklch(0.93 0.09 60);
+  border-color: var(--primary);
+}
+.d4-costs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 24px;
+}
+.d4-costs i {
+  height: 20px;
+  background: var(--primary);
+  border-radius: 6px;
+  animation: d1-pop 0.3s both;
+}
+.d4-costs i.is-fast {
+  background: oklch(0.6 0.16 150);
+}
+
+/* anatomy */
+.d4-anat {
+  display: flex;
+  gap: 28px;
+  align-items: stretch;
+}
+.d4-anat-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 420px;
+  flex: none;
+}
+.d4-part {
+  text-align: left;
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  background: var(--card);
+  padding: 12px 18px;
+  font: 700 26px var(--font-display);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.2s;
+}
+.d4-part small {
+  font: 600 15px var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.d4-part.is-on {
+  background: var(--ink);
+  color: var(--ink-foreground);
+  border-color: var(--primary);
+  transform: translateX(10px);
+}
+.d4-part.is-on small {
+  color: var(--primary-soft);
+}
+.d4-anat-body {
+  flex: 1;
+  border: 4px solid var(--ink);
+  border-radius: 24px;
+  padding: 18px 26px;
+  background: var(--card);
+  animation: d1-fade 0.35s both;
+  font: 500 25px/1.4 var(--font-sans);
+}
+.d4-anat-body h3 {
+  margin: 0 0 8px;
+  font: 700 34px var(--font-display);
+  color: var(--primary);
+}
+.d4-anat-body code {
+  font-family: var(--font-mono);
+  color: var(--primary-deep);
+  font-weight: 600;
+}
+
+/* runtime board */
+.d4-rt {
+  flex: 1;
+  display: flex;
+  gap: 16px;
+  min-width: 0;
+}
+.d4-rt-engine,
+.d4-rt-browser {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  padding: 10px;
+}
+.d4-rt-browser {
+  border-style: dashed;
+}
+.d4-rt-label {
+  font: 700 16px var(--font-mono);
+  letter-spacing: 0.16em;
+  color: var(--muted-foreground);
+}
+.d4-rt-box {
+  border: 3px solid color-mix(in oklab, var(--ink) 30%, transparent);
+  border-radius: 14px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 118px;
+  background: var(--card);
+  transition: all 0.3s;
+}
+.d4-rt-engine .d4-rt-box {
+  flex: 1;
+  justify-content: flex-end;
+}
+.d4-rt-box.is-lit {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 5px color-mix(in oklab, var(--primary) 25%, transparent);
+}
+.d4-rt-box em {
+  color: var(--muted-foreground);
+  font-size: 19px;
+}
+.d4-chip {
+  font: 700 18px var(--font-mono);
+  border-radius: 10px;
+  padding: 4px 10px;
+  animation: d1-pop 0.35s both;
+}
+.d4-chip.is-fn {
+  background: var(--ink);
+  color: var(--ink-foreground);
+}
+.d4-chip.is-api {
+  background: oklch(0.9 0.08 250);
+}
+.d4-chip.is-q {
+  background: var(--primary);
+  color: #fff;
+}
+.d4-rt-loop {
+  text-align: center;
+  font: 700 19px var(--font-mono);
+  letter-spacing: 0.1em;
+  border-radius: 999px;
+  padding: 4px;
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+  transition: all 0.3s;
+}
+.d4-rt-loop.is-lit {
+  background: var(--primary);
+  color: #fff;
+  animation: d4-spin 0.8s ease;
+}
+@keyframes d4-spin {
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+/* stack overflow */
+.d4-so {
+  width: 330px;
+  flex: none;
+}
+.d4-so-stack {
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  height: 360px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+  overflow: hidden;
+  background: var(--card);
+}
+.d4-so-ec {
+  background: var(--ink);
+  color: var(--ink-foreground);
+  border-radius: 8px;
+  padding: 2px 12px;
+  font: 600 18px var(--font-mono);
+  display: flex;
+  justify-content: space-between;
+  animation: d1-pop 0.25s both;
+}
+.d4-so-stack.is-crash {
+  border-color: var(--primary);
+  animation: d1-shake 0.5s both;
+  background: oklch(0.93 0.06 25);
+}
+
+/* scope rings */
+.d4-rings {
+  display: flex;
+}
+.d4-ring {
+  flex: 1;
+  border: 4px solid color-mix(in oklab, var(--ink) 35%, transparent);
+  border-radius: 24px;
+  padding: 10px 16px 14px;
+  transition: all 0.35s;
+  background: var(--card);
+}
+.d4-ring-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font: 700 22px var(--font-display);
+  margin-bottom: 8px;
+}
+.d4-ring-head code {
+  font: 600 20px var(--font-mono);
+  color: var(--muted-foreground);
+}
+.d4-ring-kids {
+  display: flex;
+  gap: 14px;
+}
+.d4-ring.is-visit {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.d4-ring.is-found {
+  border-color: oklch(0.55 0.16 150);
+  background: oklch(0.93 0.1 150);
+  box-shadow: 0 0 0 6px color-mix(in oklab, oklch(0.6 0.16 150) 30%, transparent);
+}
+.d4-bad {
+  color: var(--primary);
+}
+
+/* garbage collector */
+.d4-gc {
+  position: relative;
+  height: 330px;
+  border: 4px solid var(--ink);
+  border-radius: 22px;
+  background: var(--card);
+}
+.d4-gc-edges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.d4-gc-edges line {
+  stroke: var(--ink);
+  stroke-width: 0.5;
+  stroke-dasharray: 2 1.5;
+}
+.d4-gc-edges line.is-mark {
+  stroke: oklch(0.55 0.16 150);
+  stroke-width: 0.9;
+}
+.d4-node {
+  position: absolute;
+  width: 18%;
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+  background: var(--card);
+  text-align: center;
+  font: 700 24px var(--font-mono);
+  padding: 22px 4px 12px;
+  transition: all 0.4s;
+}
+.d4-root {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font: 700 16px var(--font-mono);
+  padding: 2px 12px;
+  cursor: pointer;
+}
+.d4-root:not(.is-on) {
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: line-through;
+}
+.d4-node.is-marked {
+  background: oklch(0.9 0.14 150);
+  border-color: oklch(0.5 0.14 150);
+  transform: scale(1.05);
+}
+.d4-node.is-orphan {
+  border-style: dashed;
+  opacity: 0.7;
+}
+.d4-node.is-gone {
+  opacity: 0;
+  transform: scale(0.6) rotate(-6deg);
+}
+
+/* compact code card inside machines so 13 lines + stack + note + controls fit one slide */
+.d4-machine .d1-code {
+  --d1-lh: 34px;
+  padding: 16px 22px 14px;
+  gap: 8px;
+  border-radius: 36px 18px 18px 18px;
+}
+.d4-machine .d1-code-sm .d1-code-lines {
+  font-size: 21px;
+}
+.d4-machine .d1-code-head {
+  display: none;
+}
+.d4-stack,
+.d4-heap {
+  min-height: 0;
+}
