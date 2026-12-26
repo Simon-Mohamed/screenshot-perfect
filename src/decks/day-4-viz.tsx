@@ -16,6 +16,25 @@ export const splitOut = (out: readonly string[]) => {
     : { lines: [...out], error: undefined };
 };
 
+/** The runtime action that the highlighted line causes: what happened to the call stack between two steps. */
+function runtimeAction(
+  p: MFrame | undefined,
+  f: MFrame,
+  i: number,
+): { kind: "push" | "pop" | "phase" | "run"; text: string } {
+  const name = (e: EC | undefined) =>
+    e ? (e.name === "Global" ? "Global EC" : `${e.name} EC`) : "";
+  if (!p || i === 0) return { kind: "phase", text: `start: ${name(f.stack[0]) || "the script"}` };
+  if (f.stack.length > p.stack.length) return { kind: "push", text: `PUSH ${name(f.stack[0])}` };
+  if (f.stack.length < p.stack.length) return { kind: "pop", text: `POP ${name(p.stack[0])}` };
+  const a = p.stack[0]?.ph;
+  const b = f.stack[0]?.ph;
+  if (a === "creation" && b === "execution")
+    return { kind: "phase", text: "creation done → execution starts" };
+  if (b === "creation") return { kind: "phase", text: "CREATE bindings (nothing runs yet)" };
+  return { kind: "run", text: "EXECUTE it in " + name(f.stack[0]) };
+}
+
 /* ───────────── the machine: code + call stack (+ heap) with creation / execution phases ───────────── */
 
 function EcCard({
@@ -106,6 +125,9 @@ export function Machine({
   const code = (S[sample] ?? { code: "" }).code;
   const { lines, error } = splitOut(f.out ?? []);
   const topPhase = f.stack[0]?.ph;
+  const gone =
+    p && p.stack.length > f.stack.length ? p.stack.slice(0, p.stack.length - f.stack.length) : [];
+  const act = runtimeAction(p, f, i);
   return (
     <div className="d2-col" style={{ gap: 10 }}>
       <div
@@ -114,6 +136,11 @@ export function Machine({
       >
         <div style={{ width: codeWidth, flex: "none" }} className="d2-col">
           <CodeView code={code} active={f.hot ? undefined : f.line} hot={f.hot ?? []} size="sm" />
+          <div className={`d4-action is-${act.kind}`} key={`a${i}`}>
+            <span>{f.hot ? "lines " + f.hot.join(", ") : `line ${f.line}`}</span>
+            <i>→</i>
+            <b>{act.text}</b>
+          </div>
         </div>
         <div className="d4-stackcol">
           {hasPhase && (
@@ -127,6 +154,11 @@ export function Machine({
             CALL STACK <small>top ↑</small>
           </div>
           <div className={`d4-stack ${topPhase === "creation" ? "is-building" : ""}`}>
+            {gone.map((e) => (
+              <div key={`gone-${i}-${e.name}`} className="d4-leaving" aria-hidden="true">
+                <EcCard ec={e} prev={undefined} top={false} labels={labels} />
+              </div>
+            ))}
             {f.stack.map((e, n) => (
               <EcCard
                 key={`${e.name}-${f.stack.length - n}`}
