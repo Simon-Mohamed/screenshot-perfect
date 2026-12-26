@@ -6,7 +6,9 @@ import "./day-4.css";
 
 /** Scales a visual (CSS zoom) and keeps it as wide as the slide body (about 1700 design px). */
 export function Z({ z, children }: { z: number; children: ReactNode }) {
-  return <div style={{ zoom: z, width: Math.floor(1690 / z) }}>{children}</div>;
+  return (
+    <div style={{ zoom: z, width: Math.floor(1690 / z), ["--mz" as string]: z }}>{children}</div>
+  );
 }
 
 export const splitOut = (out: readonly string[]) => {
@@ -14,6 +16,12 @@ export const splitOut = (out: readonly string[]) => {
   return last && /^\w*Error: /.test(last)
     ? { lines: out.slice(0, -1), error: last }
     : { lines: [...out], error: undefined };
+};
+
+/** Effective code size (design px) by sample length: short samples read bigger. */
+const codeSize = (code: string) => {
+  const n = code.split("\n").length;
+  return n <= 10 ? 24 : n <= 13 ? 22 : 20;
 };
 
 /** The runtime action that the highlighted line causes: what happened to the call stack between two steps. */
@@ -132,7 +140,12 @@ export function Machine({
     <div className="d2-col" style={{ gap: 10 }}>
       <div
         className={`d4-machine ${compact ? "is-compact" : ""} ${hasHeap ? "" : "no-heap"}`}
-        style={{ zoom, width: Math.floor(1690 / zoom) }}
+        style={{
+          zoom,
+          width: Math.floor(1690 / zoom),
+          ["--mz" as string]: zoom,
+          ["--cs" as string]: `${codeSize(code)}px`,
+        }}
       >
         <div style={{ width: codeWidth, flex: "none" }} className="d2-col">
           <CodeView code={code} active={f.hot ? undefined : f.line} hot={f.hot ?? []} size="sm" />
@@ -206,7 +219,7 @@ export function Machine({
           </div>
         )}
       </div>
-      <p className="d1-note" key={`n${i}`}>
+      <p className="d1-note d4-cap" key={`n${i}`}>
         {f.note}
       </p>
       <StepBar index={i} last={frames.length - 1} onIndex={setI} autoMs={3600} />
@@ -248,7 +261,7 @@ export function MachineTabs({
   const [id, setId] = useState(tabs[0]?.id ?? "");
   const t = tabs.find((x) => x.id === id) ?? (tabs[0] as MTab);
   return (
-    <div className="d2-col" style={{ gap: 10 }}>
+    <div className="d2-col" style={{ gap: 10, paddingTop: 14 }}>
       <Seg
         label="variant"
         value={id}
@@ -311,7 +324,7 @@ export function Variants({
           ) : (
             <Terminal lines={[]} empty="press Run" />
           )}
-          <p className="d1-note">{v.caption}</p>
+          <p className="d1-note d4-cap">{v.caption}</p>
         </div>
       </div>
     </div>
@@ -377,7 +390,7 @@ export function HotLab() {
           </div>
         </div>
       </Z>
-      <p className="d1-note">
+      <p className="d1-note d4-cap">
         {hot
           ? "Optimized code relies on assumptions (here: a and b are always numbers). If an assumption breaks, the engine throws the fast version away and falls back."
           : "Code that runs again and again is worth the extra work of optimizing. Code that runs once is not."}

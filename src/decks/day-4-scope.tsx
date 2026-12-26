@@ -124,7 +124,12 @@ export function ScopeScene({
     <div className="d2-col" style={{ gap: 10 }}>
       <div
         className={`d4-machine ${compact ? "is-compact" : ""}`}
-        style={{ zoom, width: Math.floor(1690 / zoom) }}
+        style={{
+          zoom,
+          width: Math.floor(1690 / zoom),
+          ["--mz" as string]: zoom,
+          ["--cs" as string]: "19px",
+        }}
       >
         <div style={{ width: codeWidth, flex: "none", gap: 10 }} className="d2-col">
           <CodeView code={code} active={f.line} size="sm" />
@@ -165,7 +170,7 @@ export function ScopeScene({
           </div>
         </div>
       </div>
-      <p className="d1-note" key={`n${i}`}>
+      <p className="d1-note d4-cap" key={`n${i}`}>
         {f.note}
       </p>
       <StepBar index={i} last={cfg.frames.length - 1} onIndex={setI} autoMs={4200} />
@@ -263,7 +268,7 @@ const lookupFrames: SFrame[] = [
     current: "second",
     probe: { name: "salary", path: ["second", "first", "global"], found: null },
     out: ["Mona", "30", "Developer", "ReferenceError: salary is not defined"],
-    note: "salary: not in second(), not in firstName(), not in Global. The if block is NOT on the chain (it is a sibling, not an outer scope): ReferenceError.",
+    note: "salary is not in second(), firstName() or Global. The if block is a sibling, not an outer scope: ReferenceError.",
   },
 ].map((x) => {
   const { stack, ...rest } = x as SFrame;

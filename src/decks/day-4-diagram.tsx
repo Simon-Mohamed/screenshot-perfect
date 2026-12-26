@@ -72,7 +72,10 @@ export function Diagram({
   const uid = useId().replace(/:/g, "");
   const by = new Map(nodes.map((n) => [n.id, n]));
   return (
-    <div className="d4-dg" style={{ width: w, height: h, ...(zoom !== 1 ? { zoom } : {}) }}>
+    <div
+      className="d4-dg"
+      style={{ width: w, height: h, ...(zoom !== 1 ? { zoom } : {}), ["--mz" as string]: zoom }}
+    >
       {nodes
         .filter((n) => n.frame)
         .map((n) => (
