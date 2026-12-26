@@ -1,24 +1,24 @@
 import { CoverSlide } from "../presentation/FoundationSlides";
-import { Lesson, PartOpener, Rules } from "../presentation/lesson-kit";
 import { SlideLayout } from "../presentation/SlideLayout";
+import { Lesson, PartOpener } from "../presentation/lesson-kit";
 import { slide } from "../presentation/lesson-helpers";
 import type { Deck, SlideDefinition } from "../presentation/types";
 import { Quiz, type QuizItem } from "./day-1-ui";
 import { S } from "./day-4-data";
 import {
-  Anatomy,
-  GcLab,
-  HotLab,
-  ParseLab,
-  Pipeline,
+  AstBuilder,
+  BrowserEngines,
+  CompileViz,
+  EngineMap,
+  ErrorTimeline,
+  ExecDemo,
+  PipelineFlow,
   RuntimeBoard,
-  SampleMachine,
-  ScopeRings,
-  StackOverflow,
-  ThreeWays,
-  Variants,
-  type Part,
-} from "./day-4-viz";
+  TwoKinds,
+  WhereRuns,
+} from "./day-4-flow";
+import { HoistMatrix, Journey, SCENES, ScopeScene, SceneTabs, type JStep } from "./day-4-scope";
+import { HotLab, MachineTabs, SampleMachine } from "./day-4-viz";
 
 /** What a sample prints, in the short form used by the quizzes: error messages reduce to their name. */
 export const short = (sample: string): string =>
@@ -32,24 +32,19 @@ const q = (sample: string, options: string[], why: string): QuizItem => ({
 });
 
 export const QUIZZES: Record<string, QuizItem[]> = {
-  engine: [
+  pipeline: [
     q(
       "parseError",
       ["Line 1, Line 2", "Line 1, SyntaxError", "SyntaxError", "Line 1"],
-      "Parsing fails before a single line runs, so even Line 1 never prints.",
+      "Parsing fails before execution begins, so not even Line 1 runs.",
     ),
     q(
       "runtimeError",
-      [
-        "SyntaxError",
-        'Line 1, <button id="btn">, TypeError',
-        "Line 1, Line 2",
-        'Line 1, <button id="btn">, Line 2',
-      ],
-      "The typo is perfectly valid syntax. It only fails when that line runs, so the first two lines already printed.",
+      ["SyntaxError", "Line 1, null, TypeError", "Line 1, null, Line 2", "Line 1, TypeError"],
+      "The syntax is valid, so execution starts. It stops at the first statement that fails; Line 2 never runs.",
     ),
   ],
-  stack: [
+  ec: [
     q(
       "order",
       [
@@ -58,75 +53,65 @@ export const QUIZZES: Record<string, QuizItem[]> = {
         "b runs, a starts, a ends",
         "a starts, b runs",
       ],
-      "b() is pushed on top of a(), runs to its end and is popped, and only then can a() continue.",
+      "b() is pushed on top of a(), finishes and is popped, and only then can a() continue.",
     ),
     q(
-      "overflow",
-      ["undefined", "RangeError", "Nothing, it just keeps running", "SyntaxError"],
-      "Every call adds an execution context that never leaves the stack until the engine's limit is hit.",
+      "hoistVar",
+      ["undefined, 10", "10, 10", "ReferenceError", "undefined, undefined"],
+      "The creation phase gave x the value undefined. The assignment only happens during execution, on line 2.",
     ),
   ],
-  this: [
+  runtime: [
     q(
-      "thisMethod",
-      ["48", "undefined", "NaN", "TypeError"],
-      "Called as jonas.calcAge(), this is jonas, so this.year is 1989.",
-    ),
-    q(
-      "thisStrict",
-      ["undefined", "true", "window", "TypeError"],
-      "A plain function call in strict mode has no owner: this is undefined.",
-    ),
-    q(
-      "thisLostStrict",
-      ["10", "undefined, undefined", "undefined, TypeError", "TypeError"],
-      "this is undefined, and reading a property of undefined throws.",
+      "order2",
+      ["A, B, C", "A, C, B", "B, A, C", "C, A, B"],
+      "Even with a 0 ms delay the callback waits in the queue until the call stack is empty, so the synchronous code finishes first.",
     ),
   ],
   scope: [
     q(
       "blockVar",
       ["10", "undefined", "ReferenceError", "null"],
-      "var ignores blocks: x belongs to the whole enclosing function (here, the global scope).",
+      "var ignores blocks: x belongs to the enclosing scope.",
     ),
     q(
       "blockLet",
       ["10", "undefined", "ReferenceError", "null"],
-      "let is block scoped, so x does not exist outside the if.",
+      "let is block scoped, so x does not exist outside the braces.",
     ),
     q(
       "shadow",
       ["5, 10", "5, 5", "10, 5", "10, 10"],
-      "The inner x shadows the outer one only inside test(). The global x was never touched.",
+      "The inner x shadows the outer one only inside test(). The global x never changed.",
     ),
   ],
   hoist: [
     q(
       "hoistMix",
       ["undefined, hi, ReferenceError", "undefined, hi, 21", "ReferenceError", "city, hi, 21"],
-      "var is undefined, the function is complete, and let sits in the dead zone.",
+      "var is undefined, the function is complete, and let sits in its dead zone.",
     ),
     q(
       "fnVar",
       ["hello", "TypeError", "ReferenceError", "undefined"],
-      "var test is undefined at that point, and calling undefined is a TypeError.",
+      "var test is undefined at that moment, and calling undefined is a TypeError.",
     ),
     q(
       "fnLet",
       ["hello", "TypeError", "ReferenceError", "undefined"],
-      "let test is in its dead zone, so the very access throws a ReferenceError.",
+      "let test is in the temporal dead zone: even reading the name throws a ReferenceError.",
     ),
   ],
   closure: [
     q(
       "closure",
-      ["0, 1, 2", "0, 0, 0", "1, 2, 3", "undefined, undefined, undefined"],
-      "The returned function keeps counter alive and shares it between calls.",
+      ["1, 2, 3", "1, 1, 1", "0, 1, 2", "undefined, undefined, undefined"],
+      "The returned function keeps booking()'s environment, so counter keeps counting.",
     ),
     q(
       "closureTwo",
-      ["0, 1, 0", "0, 1, 2", "0, 1, 1", "0, 0, 0"],
-      "Each booking() call makes its own counter, so b starts at 0 again.",
+      ["1, 2, 1", "1, 2, 3", "1, 2, 2", "1, 1, 1"],
+      "Each booking() call creates a new environment, so b starts again from its own counter.",
     ),
   ],
   final: [
@@ -136,52 +121,42 @@ export const QUIZZES: Record<string, QuizItem[]> = {
       "Syntax errors are found while parsing, before execution begins.",
     ),
     q(
-      "hoistVar",
-      ["undefined, 10", "10, 10", "ReferenceError", "undefined, undefined"],
-      "The declaration is hoisted with undefined; the assignment happens on line 2.",
+      "order",
+      [
+        "a starts, a ends, b runs",
+        "a starts, b runs, a ends",
+        "b runs, a starts, a ends",
+        "a starts, b runs",
+      ],
+      "The call stack is last in, first out.",
     ),
     q(
-      "tdz",
-      ["undefined", "5", "ReferenceError", "null"],
-      "let x is hoisted too, but cannot be read before its declaration line.",
+      "order2",
+      ["A, B, C", "A, C, B", "B, A, C", "C, A, B"],
+      "Callbacks run only when the call stack is empty.",
     ),
     q(
-      "thisLost",
-      ["10", "undefined", "TypeError", "null"],
-      "In sloppy mode a plain call uses the global object as this, and a top-level var lives on it.",
+      "thisLostStrict",
+      ["10", "undefined, undefined", "undefined, TypeError", "TypeError"],
+      "In strict mode a plain call has this = undefined, and reading a property of undefined throws.",
+    ),
+    q("blockLet", ["10", "undefined", "ReferenceError", "null"], "let stays inside its block."),
+    q(
+      "hoistMix",
+      ["undefined, hi, ReferenceError", "undefined, hi, 21", "ReferenceError", "city, hi, 21"],
+      "Creation phase: var undefined, function complete, let uninitialized.",
     ),
     q(
-      "shadow",
-      ["5, 10", "5, 5", "10, 5", "10, 10"],
-      "Shadowing hides the outer variable without changing it.",
-    ),
-    q(
-      "refs",
-      ["47", "46", "undefined", "ReferenceError"],
-      "friend and me point to the same object in the heap.",
-    ),
-    q(
-      "closureTwo",
-      ["0, 1, 0", "0, 1, 2", "0, 1, 1", "0, 0, 0"],
-      "Every call to booking() creates a new closure with a fresh counter.",
-    ),
-    q(
-      "strictDup",
-      ["7", "SyntaxError", "9", "ReferenceError"],
-      "Strict mode forbids duplicate parameter names, and it is caught at parse time.",
+      "closureBank",
+      ["150, 175, ReferenceError", "150, 175, 175", "150, 175, undefined", "ReferenceError"],
+      "balance lives in a remembered environment that only deposit can reach.",
     ),
   ],
 };
 
-const part = (
-  n: string,
-  id: string,
-  title: string,
-  blurb: string,
-  topics: string[],
-): SlideDefinition =>
-  slide(id, `Part ${n}: ${title}`, (p) => (
-    <PartOpener {...p} part={n} title={title} blurb={blurb} topics={topics} />
+const part = (n: string, id: string, question: string, blurb: string): SlideDefinition =>
+  slide(id, `Part ${n}`, (p) => (
+    <PartOpener {...p} part={n} title={question} blurb={blurb} topics={[]} />
   ));
 
 const check = (id: string, kicker: string, key: string): SlideDefinition =>
@@ -191,861 +166,466 @@ const check = (id: string, kicker: string, key: string): SlideDefinition =>
     </Lesson>
   ));
 
-const ENGINE_PARTS: Part[] = [
-  {
-    id: "stack",
-    tag: "memory 1",
-    title: "Call stack",
-    body: (
-      <>
-        <p>
-          Where code <b>runs</b>. Think of a stack of plates: the engine only ever works on the top
-          plate, and a new function call puts a new plate on top.
-        </p>
-        <p>
-          One stack means one thing at a time: JavaScript is <code>single threaded</code>.
-        </p>
-      </>
-    ),
-  },
-  {
-    id: "heap",
-    tag: "memory 2",
-    title: "Heap",
-    body: (
-      <>
-        <p>
-          Where <b>objects</b> live. A big, unstructured warehouse: you get a shelf, and you keep
-          only the shelf number.
-        </p>
-        <p>
-          Variables hold that number (a reference), not the object itself. We return to this in Part
-          07.
-        </p>
-      </>
-    ),
-  },
-  {
-    id: "env",
-    tag: "not the engine",
-    title: "The runtime around it",
-    body: (
-      <>
-        <p>
-          The engine alone cannot run timers or touch the page. The browser adds{" "}
-          <code>Web APIs</code>, a callback queue and the event loop. We will see them move in a
-          minute.
-        </p>
-      </>
-    ),
-  },
-];
+const lesson = (
+  id: string,
+  title: string,
+  kicker: string,
+  heading: string,
+  body: React.ReactNode,
+): SlideDefinition =>
+  slide(id, title, (p) => (
+    <Lesson {...p} kicker={kicker} title={heading}>
+      {body}
+    </Lesson>
+  ));
 
-const EC_PARTS: Part[] = [
+const RECAP: JStep[] = [
   {
-    id: "global",
-    tag: "one per program",
-    title: "Global execution context",
-    body: (
+    id: "engine",
+    label: "Engine",
+    take: (
       <>
-        <p>
-          Created once, for all <b>top-level code</b>: code that is not inside any function. It is
-          the bottom plate of the stack and it stays until the program ends.
-        </p>
+        An engine (V8, SpiderMonkey, JavaScriptCore) parses, compiles, executes and optimizes your
+        code. Syntax errors stop everything before it runs; runtime errors stop it midway.
       </>
     ),
+    sample: "runtimeError",
   },
   {
-    id: "fn",
-    tag: "one per call",
-    title: "Function execution context",
-    body: (
+    id: "anatomy",
+    label: "Stack & heap",
+    take: (
       <>
-        <p>
-          Every time a function is <b>called</b>, a brand new context is created for that call. Call
-          it three times, get three separate contexts, each with its own variables.
-        </p>
+        The <b>call stack</b> tracks what is running; the <b>heap</b> stores objects. Variables hold
+        values or addresses.
       </>
     ),
+    sample: "anatomy",
   },
   {
-    id: "creation",
-    tag: "phase 1",
-    title: "Creation phase",
-    body: (
+    id: "ec",
+    label: "Contexts",
+    take: (
       <>
-        <p>
-          Before running a context, the engine scans it and <b>registers every name</b>: variables,
-          functions and parameters. This is the root of hoisting.
-        </p>
+        Code runs inside an <b>execution context</b>: first a <b>creation phase</b> (bindings are
+        set up), then an <b>execution phase</b> (lines run).
       </>
     ),
+    sample: "phaseDemo",
   },
   {
-    id: "exec",
-    tag: "phase 2",
-    title: "Execution phase",
-    body: (
+    id: "runtime",
+    label: "Runtime",
+    take: (
       <>
-        <p>
-          Now the lines run top to bottom: assignments fill in values, calls push new contexts,{" "}
-          <code>return</code> pops them.
-        </p>
+        Timers and events belong to the <b>browser</b>. Their callbacks wait in the queue until the{" "}
+        <b>event loop</b> sees an empty call stack.
       </>
     ),
-  },
-];
-
-const INSIDE_PARTS: Part[] = [
-  {
-    id: "ve",
-    tag: "1",
-    title: "Variable environment",
-    body: (
-      <>
-        <p>
-          All <code>var</code>, <code>let</code>, <code>const</code> declarations, the function
-          declarations and the special <code>arguments</code> object of this context.
-        </p>
-      </>
-    ),
-  },
-  {
-    id: "chain",
-    tag: "2",
-    title: "Scope chain",
-    body: (
-      <>
-        <p>
-          A reference to the variables of the <b>outer</b> scopes, so the context knows where to
-          keep looking when a name is not found locally.
-        </p>
-      </>
-    ),
+    sample: "order2",
   },
   {
     id: "this",
-    tag: "3",
-    title: "this keyword",
-    body: (
+    label: "this",
+    take: (
       <>
-        <p>
-          Decided by <b>how the function is called</b> (who is the caller), not by where it is
-          written. Arrow functions are the exception and borrow it from outside.
-        </p>
+        <code>this</code> depends on how the function is called. A plain call gets the global
+        object, or <code>undefined</code> in strict mode.
       </>
     ),
+    sample: "thisLostStrict",
   },
-];
-
-const AGENDA: Part[] = [
   {
-    id: "1",
-    tag: "01",
-    title: "The JavaScript engine",
-    body: (
-      <p>
-        Where does your code actually go? Parse, compile, optimize, and the browser runtime that
-        surrounds it.
-      </p>
+    id: "scope",
+    label: "Scope",
+    take: (
+      <>
+        Global, function and block scope. Lookups walk <b>outward</b> along the scope chain, decided
+        by where code is <b>written</b>.
+      </>
     ),
+    sample: "scope",
   },
   {
-    id: "2",
-    tag: "02",
-    title: "Execution context and the call stack",
-    body: <p>The invisible box created for every function call, and the stack that tracks them.</p>,
-  },
-  {
-    id: "3",
-    tag: "03",
-    title: "this and strict mode",
-    body: (
-      <p>
-        Who is calling decides what <code>this</code> is. And a stricter dialect that turns silent
-        bugs into errors.
-      </p>
+    id: "hoist",
+    label: "Hoisting",
+    take: (
+      <>
+        Hoisting is the creation phase at work: <code>var</code> starts as <code>undefined</code>,
+        functions are complete, <code>let</code>/<code>const</code> wait in the dead zone.
+      </>
     ),
+    sample: "hoistMix",
   },
   {
-    id: "4",
-    tag: "04",
-    title: "Scope and the scope chain",
-    body: (
-      <p>
-        Which variables can this line see? Global, function and block scope, and how lookups walk
-        outwards.
-      </p>
+    id: "closure",
+    label: "Closures",
+    take: (
+      <>
+        A function keeps the environment where it was created, even after the outer function has
+        finished.
+      </>
     ),
-  },
-  {
-    id: "5",
-    tag: "05",
-    title: "Hoisting and the TDZ",
-    body: (
-      <p>
-        Why can you call a function before it is written, and why does <code>let</code> refuse?
-      </p>
-    ),
-  },
-  {
-    id: "6",
-    tag: "06",
-    title: "Closures",
-    body: (
-      <p>A function that remembers the place where it was born, even after that place is gone.</p>
-    ),
-  },
-  {
-    id: "7",
-    tag: "07",
-    title: "Memory and garbage collection",
-    body: <p>Stack versus heap, values versus references, and how unused memory is reclaimed.</p>,
-  },
-];
-
-const RECAP: Part[] = [
-  {
-    id: "1",
-    tag: "01",
-    title: "Engine",
-    body: (
-      <p>
-        Parse → compile → execute → optimize. Syntax errors die in parsing; runtime errors appear
-        later. Timers and events belong to the browser runtime.
-      </p>
-    ),
-  },
-  {
-    id: "2",
-    tag: "02",
-    title: "Context & stack",
-    body: (
-      <p>
-        One execution context per call, created in two phases, stacked last in, first out. Too many
-        frames: stack overflow.
-      </p>
-    ),
-  },
-  {
-    id: "3",
-    tag: "03",
-    title: "this",
-    body: (
-      <p>
-        Method call: the owner. Plain call: <code>undefined</code> in strict mode, the global object
-        otherwise. Arrow: inherited.
-      </p>
-    ),
-  },
-  {
-    id: "4",
-    tag: "04",
-    title: "Scope",
-    body: (
-      <p>
-        Lexical: decided by where code is written. <code>var</code> is function scoped,{" "}
-        <code>let</code> and <code>const</code> are block scoped. Lookups walk outwards.
-      </p>
-    ),
-  },
-  {
-    id: "5",
-    tag: "05",
-    title: "Hoisting",
-    body: (
-      <p>
-        Functions: fully hoisted. <code>var</code>: <code>undefined</code>. <code>let</code>/
-        <code>const</code>: dead zone until their line.
-      </p>
-    ),
-  },
-  {
-    id: "6",
-    tag: "06",
-    title: "Closures",
-    body: (
-      <p>
-        A function keeps the variables of the scope it was created in, privately, for as long as the
-        function lives.
-      </p>
-    ),
-  },
-  {
-    id: "7",
-    tag: "07",
-    title: "Memory",
-    body: (
-      <p>
-        Primitives are copied by value, objects are shared by reference. Unreachable objects are
-        collected; forgotten references leak.
-      </p>
-    ),
+    sample: "closureBank",
   },
 ];
 
 export const day4Deck: Deck = {
   day: 4,
-  title: "JavaScript · Day 4",
+  displayDay: 5,
+  title: "JavaScript · Day 5",
   slides: [
-    { id: "day-4-welcome", title: "JavaScript · Day 4", component: CoverSlide },
-    slide("day-4-agenda", "Agenda", (p) => (
-      <Lesson {...p} kicker="Day 04 · Agenda" title="Behind the scenes of your code">
-        <Anatomy parts={AGENDA} />
-      </Lesson>
+    slide("day-4-welcome", "JavaScript · Day 5", (p) => (
+      <SlideLayout {...p} theme="red" kicker="Information Technology Institute" cover>
+        <div className="cover-content">
+          <div className="slide-kicker cover-kicker">Instructor-led training · ITI Menoufia</div>
+          <h1 className="slide-title-lg">
+            JavaScript
+            <br />
+            <span className="cover-title-soft">Day 05</span>
+          </h1>
+          <p className="slide-body-lg cover-description">
+            Inside the JavaScript engine: how code is parsed, compiled and executed, how the call
+            stack and execution contexts work, how the browser runs callbacks, and why scope,
+            hoisting and closures behave as they do.
+          </p>
+          <div className="cover-status">
+            <span className="status-dot" />
+            <span className="slide-caption">Day 05 of 06</span>
+          </div>
+        </div>
+      </SlideLayout>
     )),
 
-    /* ── Part 01 · the engine ── */
+    /* ── Part 01 · what is a JavaScript engine ── */
     part(
       "01",
       "day-4-part-engine",
-      "The JavaScript engine",
-      "Your code is just text until an engine turns it into something a processor can run.",
-      [
-        "Call stack and heap",
-        "Interpreter, compiler, JIT",
-        "Parsing and the AST",
-        "The browser runtime",
-      ],
+      "What is a JavaScript engine?",
+      "The program that reads your JavaScript and makes it run.",
     ),
-    slide("day-4-engine", "What is an engine", (p) => (
-      <Lesson {...p} kicker="Part 01 · Engine" title="An engine has two memory areas">
-        <Anatomy parts={ENGINE_PARTS} />
-      </Lesson>
-    )),
-    slide("day-4-three-ways", "Interpreter, compiler, JIT", (p) => (
-      <Lesson {...p} kicker="Part 01 · Engine" title="Three ways to run code">
-        <ThreeWays />
-      </Lesson>
-    )),
-    slide("day-4-pipeline", "From source code to running program", (p) => (
-      <Lesson {...p} kicker="Part 01 · Engine" title="The pipeline inside a modern engine">
-        <Pipeline />
-      </Lesson>
-    )),
-    slide("day-4-parse-lab", "Parsing and the AST", (p) => (
-      <Lesson {...p} kicker="Part 01 · Engine" title="Parsing: text becomes a tree">
-        <ParseLab />
-      </Lesson>
-    )),
-    slide("day-4-errors", "Syntax vs runtime errors", (p) => (
-      <Lesson {...p} kicker="Part 01 · Engine" title="When does the error appear?">
-        <Variants
-          items={[
-            {
-              id: "syntax",
-              label: "Syntax error",
-              sample: "parseError",
-              caption: (
-                <>
-                  Parsing fails, so <b>nothing</b> runs. Not even Line 1.
-                </>
-              ),
-            },
-            {
-              id: "runtime",
-              label: "Runtime error",
-              sample: "runtimeError",
-              caption: (
-                <>
-                  A valid program that fails <b>while running</b>. Lines before it already did their
-                  work.
-                </>
-              ),
-            },
-          ]}
-        />
-      </Lesson>
-    )),
-    slide("day-4-hot", "Hot functions", (p) => (
-      <Lesson {...p} kicker="Part 01 · Engine" title="Hot code gets faster while it runs">
-        <HotLab />
-      </Lesson>
-    )),
-    slide("day-4-runtime", "The JavaScript runtime", (p) => (
-      <Lesson {...p} kicker="Part 01 · Engine" title="The engine is not alone">
-        <RuntimeBoard />
-      </Lesson>
-    )),
-    check("day-4-check-engine", "Part 01 · Check", "engine"),
+    lesson(
+      "day-4-engines",
+      "JavaScript engines",
+      "Part 01 · The engine",
+      "Every browser ships an engine",
+      <BrowserEngines />,
+    ),
 
-    /* ── Part 02 · execution context and the call stack ── */
+    /* ── Part 02 · how is code executed ── */
     part(
       "02",
-      "day-4-part-ec",
-      "Execution context and the call stack",
-      "Every piece of running code lives inside a box. The call stack keeps track of those boxes.",
-      [
-        "Global and function contexts",
-        "Creation and execution phases",
-        "The call stack",
-        "Stack overflow",
-      ],
+      "day-4-part-pipeline",
+      "What happens to our code once it enters the engine?",
+      "From the moment it arrives until it runs.",
     ),
-    slide("day-4-ec-what", "Execution contexts", (p) => (
-      <Lesson
-        {...p}
-        kicker="Part 02 · Execution context"
-        title="A box for every piece of running code"
-      >
-        <Anatomy parts={EC_PARTS} />
-      </Lesson>
-    )),
-    slide("day-4-ec-inside", "Inside an execution context", (p) => (
-      <Lesson
-        {...p}
-        kicker="Part 02 · Execution context"
-        title="Three things live in every context"
-      >
-        <Anatomy parts={INSIDE_PARTS} />
-      </Lesson>
-    )),
-    slide("day-4-stack", "Execution contexts and the call stack", (p) => (
-      <Lesson {...p} kicker="Part 02 · Call stack" title="Watch the call stack grow and shrink">
-        <SampleMachine id="stack" />
-      </Lesson>
-    )),
-    slide("day-4-overflow", "Stack overflow", (p) => (
-      <Lesson {...p} kicker="Part 02 · Call stack" title="What if it never stops growing?">
-        <StackOverflow />
-      </Lesson>
-    )),
-    check("day-4-check-stack", "Part 02 · Check", "stack"),
+    lesson(
+      "day-4-pipeline",
+      "From source code to running program",
+      "Part 02 · Execution pipeline",
+      "The journey of your code",
+      <PipelineFlow />,
+    ),
+    lesson(
+      "day-4-parse-lab",
+      "Parsing and the AST",
+      "Part 02 · A. Parsing",
+      "Parsing: text becomes a tree",
+      <AstBuilder />,
+    ),
+    lesson(
+      "day-4-errors",
+      "Syntax vs runtime errors",
+      "Part 02 · A. Parsing",
+      "Syntax error vs runtime error",
+      <ErrorTimeline />,
+    ),
+    lesson(
+      "day-4-compile",
+      "Interpretation, compilation, JIT",
+      "Part 02 · B. Compilation",
+      "Interpreter, compiler, or both?",
+      <CompileViz />,
+    ),
+    lesson(
+      "day-4-exec",
+      "Execution",
+      "Part 02 · C. Execution",
+      "Execution: the prepared code runs",
+      <ExecDemo />,
+    ),
+    lesson(
+      "day-4-hot",
+      "Hot functions",
+      "Part 02 · D. Optimization",
+      "Hot code gets faster while it runs",
+      <HotLab />,
+    ),
+    check("day-4-check-pipeline", "Part 02 · Check", "pipeline"),
 
-    /* ── Part 03 · this and strict mode ── */
+    /* ── Part 03 · anatomy ── */
     part(
       "03",
-      "day-4-part-this",
-      "this and strict mode",
-      "The same function can mean different things depending on who calls it.",
-      ["this by call style", "Lost this", "Strict mode"],
+      "day-4-part-anatomy",
+      "What is inside a JavaScript engine?",
+      "Two memory areas do most of the work.",
     ),
-    slide("day-4-this", "this by call style", (p) => (
-      <Lesson {...p} kicker="Part 03 · this" title="Who is calling decides this">
-        <Variants
-          items={[
-            {
-              id: "method",
-              label: "Method call",
-              sample: "thisMethod",
-              caption: (
-                <>
-                  Called as <code>jonas.calcAge()</code>: <code>this</code> is the object before the
-                  dot.
-                </>
-              ),
-            },
-            {
-              id: "plain",
-              label: "Plain call",
-              sample: "thisSloppy",
-              caption: (
-                <>
-                  A plain call has no owner. In sloppy mode <code>this</code> falls back to the
-                  global object.
-                </>
-              ),
-            },
-            {
-              id: "strict",
-              label: "Plain call (strict)",
-              sample: "thisStrict",
-              caption: (
-                <>
-                  With <code>"use strict"</code> there is no fallback: <code>this</code> is{" "}
-                  <code>undefined</code>.
-                </>
-              ),
-            },
-            {
-              id: "arrow",
-              label: "Arrow function",
-              sample: "thisArrow",
-              caption: (
-                <>
-                  An arrow has no <code>this</code> of its own. It uses the one from where it was
-                  written.
-                </>
-              ),
-            },
-          ]}
-        />
-      </Lesson>
-    )),
-    slide("day-4-this-lost", "A function that lost its this", (p) => (
-      <Lesson {...p} kicker="Part 03 · this" title="One plain call, two very different results">
-        <Variants
-          items={[
-            {
-              id: "sloppy",
-              label: "Sloppy mode",
-              sample: "thisLost",
-              caption: (
-                <>
-                  A top-level <code>var</code> lives on the global object, so this lucky call finds{" "}
-                  <code>x</code>.
-                </>
-              ),
-            },
-            {
-              id: "strict",
-              label: "Strict mode",
-              sample: "thisLostStrict",
-              caption: (
-                <>
-                  <code>this</code> is <code>undefined</code>, and <code>undefined.x</code> throws.
-                  Strict mode exposes the bug.
-                </>
-              ),
-            },
-          ]}
-        />
-      </Lesson>
-    )),
-    slide("day-4-strict", "Strict mode", (p) => (
-      <Lesson
-        {...p}
-        kicker="Part 03 · Strict mode"
-        title="Strict mode turns silent mistakes into errors"
-      >
-        <Variants
-          items={[
-            {
-              id: "g1",
-              label: "x = 5 (sloppy)",
-              sample: "sloppyGlobal",
-              caption: (
-                <>
-                  Forgot <code>var</code>? Sloppy mode quietly creates a global variable.
-                </>
-              ),
-            },
-            {
-              id: "g2",
-              label: "x = 5 (strict)",
-              sample: "strictGlobal",
-              caption: (
-                <>
-                  Strict mode refuses: assigning to an undeclared name is a{" "}
-                  <code>ReferenceError</code>.
-                </>
-              ),
-            },
-            {
-              id: "d1",
-              label: "Duplicate parameter",
-              sample: "sloppyDup",
-              caption: (
-                <>
-                  Sloppy mode lets the second <code>a</code> win: 3 + 4.
-                </>
-              ),
-            },
-            {
-              id: "d2",
-              label: "Duplicate (strict)",
-              sample: "strictDup",
-              caption: <>Strict mode rejects it while parsing: nothing runs at all.</>,
-            },
-          ]}
-        />
-      </Lesson>
-    )),
-    check("day-4-check-this", "Part 03 · Check", "this"),
+    lesson(
+      "day-4-engine-map",
+      "Engine anatomy",
+      "Part 03 · Anatomy",
+      "Call stack and heap",
+      <EngineMap />,
+    ),
+    lesson(
+      "day-4-anatomy",
+      "Stack and heap in action",
+      "Part 03 · Anatomy",
+      "Where do values and objects live?",
+      <SampleMachine id="anatomy" heapTitle="HEAP" labels={false} codeWidth={520} zoom={1.3} />,
+    ),
 
-    /* ── Part 04 · scope ── */
+    /* ── Part 04 · execution context ── */
     part(
       "04",
-      "day-4-part-scope",
-      "Scope and the scope chain",
-      "Scope answers one question: from this line, which variables can I see?",
-      ["Global, function, block", "var versus let and const", "The scope chain", "Shadowing"],
+      "day-4-part-ec",
+      "Does JavaScript run code directly inside the call stack?",
+      "Not exactly. Code needs a place of its own.",
     ),
-    slide("day-4-block", "var vs let and const", (p) => (
-      <Lesson {...p} kicker="Part 04 · Scope" title="Blocks only fence in let and const">
-        <Variants
-          items={[
-            {
-              id: "var",
-              label: "var",
-              sample: "blockVar",
-              caption: (
-                <>
-                  <code>var</code> is function scoped: curly braces of an <code>if</code> do not
-                  contain it.
-                </>
-              ),
-            },
-            {
-              id: "let",
-              label: "let",
-              sample: "blockLet",
-              caption: (
-                <>
-                  <code>let</code> is block scoped: gone outside the braces.
-                </>
-              ),
-            },
-            {
-              id: "const",
-              label: "const",
-              sample: "blockConst",
-              caption: (
-                <>
-                  <code>const</code> behaves like <code>let</code>: block scoped.
-                </>
-              ),
-            },
-          ]}
-        />
-      </Lesson>
-    )),
-    slide("day-4-scope-rings", "Variable lookup", (p) => (
-      <Lesson {...p} kicker="Part 04 · Scope" title="Lookups walk outwards, never inwards">
-        <ScopeRings />
-      </Lesson>
-    )),
-    slide("day-4-scope", "The scope chain follows where code is written", (p) => (
-      <Lesson {...p} kicker="Part 04 · Scope chain" title="The scope chain, step by step">
-        <SampleMachine id="scope" codeWidth={560} />
-      </Lesson>
-    )),
-    slide("day-4-shadow", "Shadowing", (p) => (
-      <Lesson {...p} kicker="Part 04 · Scope" title="Shadowing: a closer name wins">
-        <Variants
-          items={[
-            {
-              id: "s",
-              label: "Same name, two scopes",
-              sample: "shadow",
-              caption: (
-                <>
-                  The inner <code>x</code> hides the outer one inside <code>test()</code>. It never
-                  changes it.
-                </>
-              ),
-            },
-          ]}
-        />
-      </Lesson>
-    )),
-    slide("day-4-chain-vs-stack", "Scope chain vs call stack", (p) => (
-      <Lesson {...p} kicker="Part 04 · Scope chain" title="Called order is not written order">
-        <SampleMachine id="chain" codeWidth={560} />
-      </Lesson>
-    )),
-    check("day-4-check-scope", "Part 04 · Check", "scope"),
+    lesson(
+      "day-4-ec-where",
+      "Where does code run?",
+      "Part 04 · Execution context",
+      "Code runs inside an execution context",
+      <WhereRuns />,
+    ),
+    lesson(
+      "day-4-ec-kinds",
+      "Global and function contexts",
+      "Part 04 · Execution context",
+      "Two kinds of execution context",
+      <TwoKinds />,
+    ),
+    lesson(
+      "day-4-ec-phases",
+      "Creation and execution phase",
+      "Part 04 · Two phases",
+      "Every context is built, then run",
+      <SampleMachine id="phaseDemo" zoom={1.4} />,
+    ),
+    lesson(
+      "day-4-ec-example",
+      "Global context in detail",
+      "Part 04 · Two phases",
+      "Example 1: a global context",
+      <SampleMachine id="ec1" codeWidth={500} zoom={1.25} />,
+    ),
+    lesson(
+      "day-4-stack",
+      "Function contexts and the call stack",
+      "Part 04 · Two phases",
+      "Example 2: invoking a function",
+      <SampleMachine id="ec2" codeWidth={520} zoom={1.1} />,
+    ),
+    check("day-4-check-ec", "Part 04 · Check", "ec"),
 
-    /* ── Part 05 · hoisting ── */
+    /* ── Part 05 · runtime ── */
     part(
       "05",
-      "day-4-part-hoist",
-      "Hoisting and the TDZ",
-      "Names are registered before the first line runs. What you can do with them depends on how they were declared.",
-      ["var, let, const, functions", "Temporal dead zone", "Function declaration vs expression"],
+      "day-4-part-runtime",
+      "What about timers and clicks?",
+      "They are not part of the engine: the browser takes care of them.",
     ),
-    slide("day-4-hoist-table", "Three outcomes before declaration", (p) => (
-      <Lesson {...p} kicker="Part 05 · Hoisting" title="Using a name too early">
-        <Variants
-          items={[
-            {
-              id: "var",
-              label: "var",
-              sample: "hoistVar",
-              caption: (
-                <>
-                  Hoisted and set to <code>undefined</code>. No error, just no value yet.
-                </>
-              ),
-            },
-            {
-              id: "let",
-              label: "let / const",
-              sample: "tdz",
-              caption: (
-                <>Hoisted, but locked in the temporal dead zone until the declaration runs.</>
-              ),
-            },
-            {
-              id: "none",
-              label: "never declared",
-              sample: "notDefined",
-              caption: (
-                <>
-                  Not registered at all: a different error, <code>is not defined</code>.
-                </>
-              ),
-            },
-          ]}
-        />
-      </Lesson>
-    )),
-    slide("day-4-hoisting", "Hoisting and the temporal dead zone", (p) => (
-      <Lesson {...p} kicker="Part 05 · Hoisting" title="The creation phase, in action">
-        <SampleMachine id="hoistMix" />
-      </Lesson>
-    )),
-    slide("day-4-tdz", "Temporal dead zone", (p) => (
-      <Lesson {...p} kicker="Part 05 · Hoisting" title="Why let refuses to be early">
-        <SampleMachine id="tdz" />
-        <Rules
-          items={[
-            { title: "Why hoisting?", text: "Functions can call each other regardless of order." },
-            { title: "Why a TDZ?", text: "It catches bugs that var would hide as undefined." },
-          ]}
-        />
-      </Lesson>
-    )),
-    slide("day-4-fn-forms", "Function declaration vs expression", (p) => (
-      <Lesson {...p} kicker="Part 05 · Hoisting" title="Declaration or expression?">
-        <Variants
-          items={[
-            {
-              id: "decl",
-              label: "Declaration",
-              sample: "fnDecl",
-              caption: (
-                <>
-                  Hoisted <b>with its body</b>. Calling it early works.
-                </>
-              ),
-            },
-            {
-              id: "var",
-              label: "var + function",
-              sample: "fnVar",
-              caption: (
-                <>
-                  Only the <code>var</code> is hoisted, as <code>undefined</code>. Calling undefined
-                  is a <code>TypeError</code>.
-                </>
-              ),
-            },
-            {
-              id: "let",
-              label: "let + function",
-              sample: "fnLet",
-              caption: (
-                <>
-                  The <code>let</code> is in its dead zone: a <code>ReferenceError</code>.
-                </>
-              ),
-            },
-          ]}
-        />
-      </Lesson>
-    )),
-    check("day-4-check-hoist", "Part 05 · Check", "hoist"),
+    lesson(
+      "day-4-runtime",
+      "The JavaScript runtime",
+      "Part 05 · Runtime",
+      "Engine, Web APIs, queue and event loop",
+      <RuntimeBoard />,
+    ),
+    check("day-4-check-runtime", "Part 05 · Check", "runtime"),
 
-    /* ── Part 06 · closures ── */
+    /* ── Part 06 · inside an execution context ── */
     part(
       "06",
-      "day-4-part-closure",
-      "Closures",
-      "A function remembers where it was born, even after its birthplace is long gone.",
-      ["The backpack", "Independent counters"],
+      "day-4-part-inside",
+      "What is inside an execution context?",
+      "Variables, this, and a link to the outside world.",
     ),
-    slide("day-4-closure", "Closures: the function keeps its backpack", (p) => (
-      <Lesson {...p} kicker="Part 06 · Closures" title="Closures: the function keeps its backpack">
-        <SampleMachine id="closure" codeWidth={500} heapTitle="HEAP · kept alive" />
-      </Lesson>
-    )),
-    slide("day-4-closure-two", "Independent closures", (p) => (
-      <Lesson {...p} kicker="Part 06 · Closures" title="Every call makes a private backpack">
-        <SampleMachine id="closureTwo" codeWidth={500} heapTitle="HEAP · kept alive" />
-      </Lesson>
-    )),
-    slide("day-4-closure-idea", "Closure in one sentence", (p) => (
-      <Lesson {...p} kicker="Part 06 · Closures" title="Closure, in plain words">
-        <Rules
-          items={[
-            {
-              title: "A function can read the variables of the place it was created.",
-              text: "Not where it is called: where it was written.",
-            },
-            {
-              title: "Those variables travel with it.",
-              text: "Even after the outer function has returned and left the call stack.",
-            },
-            {
-              title: "They are private.",
-              text: "Nothing else can touch counter, which makes closures perfect for hidden state.",
-            },
+    lesson(
+      "day-4-ec-inside",
+      "Inside an execution context",
+      "Part 06 · Inside a context",
+      "Variables, this and the outer reference",
+      <SampleMachine id="inside" codeWidth={480} zoom={1.35} />,
+    ),
+    lesson(
+      "day-4-this",
+      "this in a function context",
+      "Part 06 · this",
+      "this: who is calling?",
+      <div className="d2-col" style={{ gap: 8 }}>
+        <MachineTabs
+          tabs={[
+            { id: "sloppy", label: "Classic script", sample: "thisLost" },
+            { id: "strict", label: '"use strict"', sample: "thisLostStrict" },
           ]}
+          codeWidth={480}
+          zoom={1.3}
         />
-      </Lesson>
-    )),
-    check("day-4-check-closure", "Part 06 · Check", "closure"),
+        <p className="d1-hint">
+          Assumes a classic script in a browser. In an ES module the code is strict automatically,
+          so a plain call has this = undefined.
+        </p>
+      </div>,
+    ),
 
-    /* ── Part 07 · memory ── */
+    /* ── Part 07 · scope ── */
     part(
       "07",
-      "day-4-part-memory",
-      "Memory and garbage collection",
-      "Every value takes memory. Knowing where it lives explains copying, sharing and leaks.",
-      [
-        "Allocate, use, release",
-        "Stack values vs heap references",
-        "Garbage collection",
-        "Memory leaks",
-      ],
+      "day-4-part-scope",
+      "Which variables can this line see?",
+      "That is what scope answers.",
     ),
-    slide("day-4-lifecycle", "Memory lifecycle", (p) => (
-      <Lesson {...p} kicker="Part 07 · Memory" title="Allocate, use, release">
-        <SampleMachine id="lifecycle" />
-      </Lesson>
-    )),
-    slide("day-4-primitives", "Primitives are copied", (p) => (
-      <Lesson {...p} kicker="Part 07 · Memory" title="Primitives are copied by value">
-        <SampleMachine id="primitives" />
-      </Lesson>
-    )),
-    slide("day-4-refs", "Objects are shared", (p) => (
-      <Lesson {...p} kicker="Part 07 · Memory" title="Objects are shared by reference">
-        <SampleMachine id="refs" codeWidth={500} />
-      </Lesson>
-    )),
-    slide("day-4-gc", "Garbage collection", (p) => (
-      <Lesson {...p} kicker="Part 07 · Memory" title="Mark and sweep: reachable means alive">
-        <GcLab />
-      </Lesson>
-    )),
-    slide("day-4-leaks", "Memory leaks", (p) => (
-      <Lesson {...p} kicker="Part 07 · Memory" title="How memory leaks happen">
-        <Rules
-          items={[
-            {
-              title: "An accidental global",
-              text: "Forgetting var in sloppy mode keeps a value reachable from the global object forever.",
-            },
-            {
-              title: "A forgotten timer or listener",
-              text: "Its callback stays registered, so everything it uses stays reachable.",
-            },
-            {
-              title: "A closure holding big data",
-              text: "The function lives, so its whole backpack lives too.",
-            },
-          ]}
-        />
-      </Lesson>
-    )),
+    lesson(
+      "day-4-scope-types",
+      "Three kinds of scope",
+      "Part 07 · Scope",
+      "Global, function and block scope",
+      <SceneTabs
+        codeWidth={420}
+        zoom={1.3}
+        tabs={[
+          { id: "g", label: "Global scope", cfg: SCENES["tGlobal"]! },
+          { id: "f", label: "Function scope", cfg: SCENES["tFunction"]! },
+          { id: "b", label: "Block scope", cfg: SCENES["tBlock"]! },
+        ]}
+      />,
+    ),
+    lesson(
+      "day-4-scope",
+      "Who owns each variable",
+      "Part 07 · Scope",
+      "A realistic example: who owns what?",
+      <ScopeScene cfg={SCENES["own"]!} codeWidth={470} compact zoom={1.1} />,
+    ),
+    lesson(
+      "day-4-scope-chain",
+      "The scope chain",
+      "Part 07 · Scope chain",
+      "The scope chain: lookups walk outward",
+      <ScopeScene cfg={SCENES["lookup"]!} codeWidth={470} compact zoom={0.95} />,
+    ),
+    lesson(
+      "day-4-chain-vs-stack",
+      "Scope chain vs call stack",
+      "Part 07 · Scope chain",
+      "Call stack is not scope chain",
+      <ScopeScene cfg={SCENES["chain"]!} codeWidth={420} compact zoom={1.1} />,
+    ),
+    lesson(
+      "day-4-shadow",
+      "Shadowing",
+      "Part 07 · Scope chain",
+      "Shadowing: the closer name wins",
+      <ScopeScene cfg={SCENES["shadow"]!} codeWidth={460} zoom={1.25} />,
+    ),
+    check("day-4-check-scope", "Part 07 · Check", "scope"),
+
+    /* ── Part 08 · hoisting ── */
+    part(
+      "08",
+      "day-4-part-hoist",
+      "Why can some things be used before they are declared?",
+      "It is not magic: it is the creation phase.",
+    ),
+    lesson(
+      "day-4-hoisting",
+      "Hoisting and the temporal dead zone",
+      "Part 08 · Hoisting",
+      "Hoisting is the creation phase at work",
+      <SampleMachine id="hoistMix" zoom={1.2} />,
+    ),
+    lesson(
+      "day-4-hoist-lab",
+      "var, let, const and functions",
+      "Part 08 · Hoisting",
+      "Same early access, different outcomes",
+      <MachineTabs
+        codeWidth={440}
+        zoom={1.4}
+        tabs={[
+          { id: "var", label: "var", sample: "hoistVar" },
+          { id: "let", label: "let", sample: "tdz" },
+          { id: "const", label: "const", sample: "tdzConst" },
+          { id: "fd", label: "function declaration", sample: "fnDecl" },
+          { id: "fv", label: "var + function expr.", sample: "fnVar" },
+          { id: "fl", label: "let + function expr.", sample: "fnLet" },
+        ]}
+      />,
+    ),
+    lesson(
+      "day-4-hoist-matrix",
+      "Hoisting summary",
+      "Part 08 · Hoisting",
+      "One table explains everything",
+      <HoistMatrix />,
+    ),
+    check("day-4-check-hoist", "Part 08 · Check", "hoist"),
+
+    /* ── Part 09 · closures ── */
+    part(
+      "09",
+      "day-4-part-closure",
+      "How can a function remember a variable after its outer function has finished?",
+      "Closures.",
+    ),
+    lesson(
+      "day-4-closure",
+      "Closures",
+      "Part 09 · Closures",
+      "A closure keeps the environment alive",
+      <SampleMachine id="closure" codeWidth={430} heapTitle="HEAP · kept alive" zoom={1.15} />,
+    ),
+    lesson(
+      "day-4-closure-two",
+      "Independent closures",
+      "Part 09 · Closures",
+      "Every call makes its own environment",
+      <SampleMachine id="closureTwo" codeWidth={430} heapTitle="HEAP · kept alive" zoom={1.15} />,
+    ),
+    lesson(
+      "day-4-closure-bank",
+      "Private state with closures",
+      "Part 09 · Closures",
+      "A practical use: private state",
+      <SampleMachine
+        id="closureBank"
+        codeWidth={450}
+        heapTitle="HEAP · kept alive"
+        compact
+        zoom={1.1}
+      />,
+    ),
+    check("day-4-check-closure", "Part 09 · Check", "closure"),
 
     /* ── finale ── */
+    lesson(
+      "day-4-recap",
+      "Recap",
+      "Day 05 · Recap",
+      "The whole journey in one road",
+      <Journey steps={RECAP} />,
+    ),
     slide("day-4-quiz", "Final quiz", (p) => (
-      <Lesson {...p} kicker="Day 04 · Practice" title="Final quiz: predict the output">
+      <Lesson {...p} kicker="Day 05 · Practice" title="Final quiz: predict the output">
         <Quiz items={QUIZZES["final"] ?? []} />
       </Lesson>
     )),
-    slide("day-4-recap", "Recap", (p) => (
-      <Lesson {...p} kicker="Day 04 · Recap" title="Seven ideas to keep">
-        <Anatomy parts={RECAP} />
-      </Lesson>
-    )),
     slide("day-4-closing", "See you in the classroom", (p) => (
-      <SlideLayout {...p} theme="ink" kicker="Day 04 · Closing">
+      <SlideLayout {...p} theme="ink" kicker="Day 05 · Closing">
         <div className="closing-content">
-          <div className="slide-kicker">End of Day 04</div>
+          <div className="slide-kicker">End of Day 05</div>
           <h2 className="slide-title-lg">
             Questions?
             <br />

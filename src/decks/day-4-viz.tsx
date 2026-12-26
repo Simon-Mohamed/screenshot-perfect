@@ -1,41 +1,46 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { CodeView, Seg, StepBar, Terminal, Btn } from "./day-1-ui";
-import {
-  AST_JSON,
-  AST_SRC,
-  AST_TOKENS,
-  LOOKUPS,
-  RUNTIME,
-  SCOPE_TREE,
-  S,
-  W,
-  type EC,
-  type MFrame,
-  type ScopeNode,
-  type St,
-} from "./day-4-data";
+import { useEffect, useState, type ReactNode } from "react";
+import { Btn, CodeView, Seg, StepBar, Terminal } from "./day-1-ui";
+import { S, W, type EC, type MFrame } from "./day-4-data";
 import "./day-2.css";
 import "./day-4.css";
 
-const split = (out: readonly string[]) => {
+/** Scales a visual (CSS zoom) and keeps it as wide as the slide body (about 1700 design px). */
+export function Z({ z, children }: { z: number; children: ReactNode }) {
+  return <div style={{ zoom: z, width: Math.floor(1690 / z) }}>{children}</div>;
+}
+
+export const splitOut = (out: readonly string[]) => {
   const last = out[out.length - 1];
   return last && /^\w*Error: /.test(last)
     ? { lines: out.slice(0, -1), error: last }
     : { lines: [...out], error: undefined };
 };
 
-/* ───────────── the call-stack machine ───────────── */
+/* ───────────── the machine: code + call stack (+ heap) with creation / execution phases ───────────── */
 
-function key(e: EC, i: number, depth: number) {
-  return `${e.name}-${depth - i}`;
-}
-
-function EcCard({ ec, prev, top }: { ec: EC; prev: EC | undefined; top: boolean }) {
+function EcCard({
+  ec,
+  prev,
+  top,
+  labels,
+}: {
+  ec: EC;
+  prev: EC | undefined;
+  top: boolean;
+  labels: boolean;
+}) {
+  const phase = ec.ph;
   return (
-    <div className={`d4-ec is-${ec.kind} ${top ? "is-top" : ""}`}>
+    <div className={`d4-ec is-${ec.kind} ${top ? "is-top" : ""} ${phase ? `ph-${phase}` : ""}`}>
       <div className="d4-ec-head">
-        {ec.name === "Global" ? "Global EC" : `${ec.name} EC`}
-        {top && <i>running</i>}
+        {ec.name === "Global"
+          ? labels
+            ? "Global EC"
+            : "Global"
+          : labels
+            ? `${ec.name} EC`
+            : ec.name}
+        {phase && <i>{phase === "creation" ? "① creation" : "② execution"}</i>}
       </div>
       <div className="d4-ec-vars">
         {ec.vars.map((v) => {
@@ -53,10 +58,24 @@ function EcCard({ ec, prev, top }: { ec: EC; prev: EC | undefined; top: boolean 
         })}
         {ec.vars.length === 0 && (
           <div className="d4-var st-empty">
-            <span>empty</span>
+            <span>{phase === "creation" ? "no bindings yet" : "empty"}</span>
           </div>
         )}
       </div>
+      {(ec.this !== undefined || ec.outer !== undefined) && (
+        <div className="d4-ec-meta">
+          {ec.this !== undefined && (
+            <span>
+              this <b>{ec.this}</b>
+            </span>
+          )}
+          {ec.outer !== undefined && (
+            <span>
+              outer <b>{ec.outer}</b>
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -65,39 +84,56 @@ export function Machine({
   sample,
   frames,
   heapTitle = "HEAP",
-  file,
   codeWidth = 600,
+  compact = false,
+  labels = true,
+  zoom = 1,
 }: {
   sample: string;
   frames: readonly MFrame[];
   heapTitle?: string;
-  file?: string;
   codeWidth?: number;
+  compact?: boolean;
+  labels?: boolean;
+  zoom?: number;
 }) {
   const [i, setI] = useState(0);
   const f = frames[Math.min(i, frames.length - 1)] as MFrame;
   const p = i > 0 ? frames[i - 1] : undefined;
   const hasHeap = frames.some((x) => x.heap);
   const hasChain = frames.some((x) => x.chain);
+  const hasPhase = frames.some((x) => x.stack.some((e) => e.ph));
   const code = (S[sample] ?? { code: "" }).code;
-  const { lines, error } = split(f.out ?? []);
+  const { lines, error } = splitOut(f.out ?? []);
+  const topPhase = f.stack[0]?.ph;
   return (
-    <div className="d2-col" style={{ gap: 12 }}>
-      <div className="d4-machine">
+    <div className="d2-col" style={{ gap: 10 }}>
+      <div
+        className={`d4-machine ${compact ? "is-compact" : ""} ${hasHeap ? "" : "no-heap"}`}
+        style={{ zoom, width: Math.floor(1690 / zoom) }}
+      >
         <div style={{ width: codeWidth, flex: "none" }} className="d2-col">
-          <CodeView code={code} active={f.line} size="sm" {...(file ? { file } : {})} />
+          <CodeView code={code} active={f.hot ? undefined : f.line} hot={f.hot ?? []} size="sm" />
         </div>
         <div className="d4-stackcol">
+          {hasPhase && (
+            <div className="d4-phases">
+              <span className={topPhase === "creation" ? "is-on is-c" : ""}>① Creation</span>
+              <i>→</i>
+              <span className={topPhase === "execution" ? "is-on is-e" : ""}>② Execution</span>
+            </div>
+          )}
           <div className="d4-colhead">
             CALL STACK <small>top ↑</small>
           </div>
-          <div className="d4-stack">
+          <div className={`d4-stack ${topPhase === "creation" ? "is-building" : ""}`}>
             {f.stack.map((e, n) => (
               <EcCard
-                key={key(e, n, f.stack.length)}
+                key={`${e.name}-${f.stack.length - n}`}
                 ec={e}
                 prev={p?.stack.find((x) => x.name === e.name)}
                 top={n === 0}
+                labels={labels}
               />
             ))}
           </div>
@@ -107,7 +143,7 @@ export function Machine({
             <div className="d4-colhead">{heapTitle}</div>
             <div className="d4-heap">
               {(f.heap ?? []).map((h) => (
-                <div key={h.id} className={`d4-obj is-${h.kind ?? "obj"}`}>
+                <div key={h.id} className={`d4-obj is-${h.kind ?? "obj"} ${h.hl ? "is-hl" : ""}`}>
                   <b>{h.title}</b>
                   {h.rows?.map((r) => (
                     <div key={r} className="d4-obj-row">
@@ -132,11 +168,16 @@ export function Machine({
             </div>
           )}
         </div>
+        {f.banner && (
+          <div className="d4-banner" key={`b${i}`}>
+            {f.banner}
+          </div>
+        )}
       </div>
       <p className="d1-note" key={`n${i}`}>
         {f.note}
       </p>
-      <StepBar index={i} last={frames.length - 1} onIndex={setI} autoMs={3400} />
+      <StepBar index={i} last={frames.length - 1} onIndex={setI} autoMs={3600} />
     </div>
   );
 }
@@ -148,8 +189,49 @@ export function SampleMachine({
   id: string;
   heapTitle?: string;
   codeWidth?: number;
+  compact?: boolean;
+  labels?: boolean;
+  zoom?: number;
 }) {
   return <Machine sample={id} frames={W[id] ?? []} {...rest} />;
+}
+
+export interface MTab {
+  id: string;
+  label: ReactNode;
+  sample: string;
+  caption?: ReactNode;
+}
+
+/** The same walkthrough for several variants: switch tabs, the machine restarts. */
+export function MachineTabs({
+  tabs,
+  codeWidth = 560,
+  zoom = 1,
+}: {
+  tabs: readonly MTab[];
+  codeWidth?: number;
+  zoom?: number;
+}) {
+  const [id, setId] = useState(tabs[0]?.id ?? "");
+  const t = tabs.find((x) => x.id === id) ?? (tabs[0] as MTab);
+  return (
+    <div className="d2-col" style={{ gap: 10 }}>
+      <Seg
+        label="variant"
+        value={id}
+        onChange={setId}
+        options={tabs.map((x) => ({ id: x.id, label: x.label }))}
+      />
+      <Machine
+        key={t.id}
+        sample={t.sample}
+        frames={W[t.sample] ?? []}
+        codeWidth={codeWidth}
+        zoom={zoom}
+      />
+    </div>
+  );
 }
 
 /* ───────────── variants: same idea, several code samples (all really run in the tests) ───────────── */
@@ -172,7 +254,7 @@ export function Variants({
   const [ran, setRan] = useState(false);
   const v = items.find((x) => x.id === id) ?? (items[0] as Variant);
   const s = S[v.sample] as { code: string; out: string[] };
-  const { lines, error } = split(s.out);
+  const { lines, error } = splitOut(s.out);
   return (
     <div className="d2-col" style={{ gap: 14 }}>
       <Seg
@@ -204,444 +286,84 @@ export function Variants({
   );
 }
 
-/* ───────────── pipeline ───────────── */
-
-const STAGES = [
-  {
-    id: "parse",
-    t: "Parsing",
-    sub: "tokens → AST",
-    out: "Syntax errors are caught here, before anything runs.",
-  },
-  {
-    id: "compile",
-    t: "Compilation",
-    sub: "AST → bytecode",
-    out: "Just in time: translated while the program is starting.",
-  },
-  {
-    id: "exec",
-    t: "Execution",
-    sub: "bytecode runs",
-    out: "Your code finally does something. Runtime errors appear here.",
-  },
-  {
-    id: "opt",
-    t: "Optimization",
-    sub: "hot code → machine code",
-    out: "Code that runs again and again is recompiled to be faster.",
-  },
-];
-
-export function Pipeline() {
-  const [i, setI] = useState(0);
-  const st = STAGES[i] as (typeof STAGES)[number];
-  return (
-    <div className="d2-col" style={{ gap: 16 }}>
-      <div className="d4-pipe">
-        <div className="d4-pipe-src">
-          <small>source</small>
-          <code>var AST = "is Tree";</code>
-        </div>
-        {STAGES.map((s, n) => (
-          <div
-            key={s.id}
-            className={`d4-stage ${n === i ? "is-on" : ""} ${n < i ? "is-done" : ""}`}
-          >
-            <b>{n + 1}</b>
-            <span>{s.t}</span>
-            <small>{s.sub}</small>
-          </div>
-        ))}
-      </div>
-      <p className="d1-note" key={i}>
-        <b>{st.t}.</b> {st.out}
-      </p>
-      <StepBar index={i} last={STAGES.length - 1} onIndex={setI} autoMs={2600} />
-    </div>
-  );
-}
-
-/* ───────────── three ways to run code ───────────── */
-
-const WAYS = {
-  interp: {
-    label: "Interpreter",
-    start: 0,
-    unit: 4,
-    desc: "Reads and runs line by line. Starts instantly, but repeats the same work every time.",
-  },
-  comp: {
-    label: "Compiler",
-    start: 9,
-    unit: 1,
-    desc: "Translates everything first, then runs fast. Nothing happens until the translation is done.",
-  },
-  jit: {
-    label: "JIT (modern JS)",
-    start: 1,
-    unit: 4,
-    desc: "Starts interpreting at once, watches what is hot, and compiles those parts while the program runs.",
-  },
-} as const;
-
-export function ThreeWays() {
-  const [way, setWay] = useState<keyof typeof WAYS>("interp");
-  const [t, setT] = useState(0);
-  const [on, setOn] = useState(false);
-  const w = WAYS[way];
-  useEffect(() => {
-    if (!on) return;
-    if (t >= 24) {
-      setOn(false);
-      return;
-    }
-    const id = setTimeout(() => setT((x) => x + 1), 260);
-    return () => clearTimeout(id);
-  }, [on, t]);
-  const runs = Array.from({ length: 6 }, (_, n) => n);
-  const done = (n: number) => {
-    const startAt = w.start + n * (way === "jit" ? (n < 2 ? 4 : 2) : w.unit);
-    const dur = way === "jit" ? (n < 2 ? 4 : 2) : w.unit;
-    return { startAt, dur };
-  };
-  return (
-    <div className="d2-col" style={{ gap: 14 }}>
-      <Seg
-        label="how code runs"
-        value={way}
-        onChange={(x) => {
-          setWay(x);
-          setT(0);
-          setOn(false);
-        }}
-        options={Object.entries(WAYS).map(([id, x]) => ({
-          id: id as keyof typeof WAYS,
-          label: x.label,
-        }))}
-      />
-      <div className="d4-race">
-        <div className="d4-race-axis">
-          <span>time →</span>
-        </div>
-        {way !== "interp" && (
-          <div className="d4-race-row">
-            <label>{way === "comp" ? "translate all" : "start"}</label>
-            <div className="d4-race-track">
-              <i
-                className="d4-bar is-prep"
-                style={{
-                  left: 0,
-                  width: `${(way === "comp" ? 9 : 1) * 4}%`,
-                  opacity: t > 0 ? 1 : 0.35,
-                }}
-              />
-            </div>
-          </div>
-        )}
-        {runs.map((n) => {
-          const { startAt, dur } = done(n);
-          const pct = Math.max(0, Math.min(1, (t - startAt) / dur));
-          return (
-            <div key={n} className="d4-race-row">
-              <label>call {n + 1}</label>
-              <div className="d4-race-track">
-                <i
-                  className={`d4-bar ${way === "jit" && n >= 2 ? "is-fast" : ""}`}
-                  style={{ left: `${startAt * 4}%`, width: `${dur * 4 * pct}%` }}
-                />
-              </div>
-            </div>
-          );
-        })}
-      </div>
-      <p className="d1-note">{w.desc}</p>
-      <div className="d2-row">
-        <Btn
-          primary
-          onClick={() => {
-            setT(0);
-            setOn(true);
-          }}
-        >
-          ▶ Run the race
-        </Btn>
-        <Btn
-          onClick={() => {
-            setT(0);
-            setOn(false);
-          }}
-        >
-          Reset
-        </Btn>
-      </div>
-    </div>
-  );
-}
-
-/* ───────────── parse lab: tokens ↔ AST ───────────── */
-
-export function ParseLab() {
-  const [sel, setSel] = useState<number | null>(null);
-  const treeLines = AST_JSON.split("\n");
-  const lit = sel === null ? null : (AST_TOKENS[sel] as (typeof AST_TOKENS)[number]);
-  const hit = (ln: string) => !!lit && ln.includes(lit.node);
-  const kinds = ["Keyword", "Identifier", "Equal", "String", "Semicolon"];
-  return (
-    <div className="d4-parse">
-      <div className="d2-col" style={{ gap: 18 }}>
-        <div className="d4-tokens" aria-label={AST_SRC}>
-          {AST_TOKENS.map((t, n) => (
-            <button
-              key={n}
-              type="button"
-              className={`d4-tok k-${kinds.indexOf(t.kind)} ${sel === n ? "is-on" : ""}`}
-              onClick={() => setSel(n)}
-            >
-              <code>{t.text}</code>
-              <small>{t.kind}</small>
-            </button>
-          ))}
-        </div>
-        <p className="d1-note">
-          {lit
-            ? `The token ${lit.text} (${lit.kind}) becomes the highlighted piece of the tree.`
-            : "Click a token. The parser first splits the text into tokens, then arranges them into a tree."}
-        </p>
-        <p className="d1-cap">
-          If a token cannot fit the tree (like `var x = ;`) the parse fails and nothing runs.
-        </p>
-      </div>
-      <pre className="d4-json">
-        {treeLines.map((ln, n) => (
-          <div key={n} className={hit(ln) ? "is-hit" : ""}>
-            {ln}
-          </div>
-        ))}
-      </pre>
-    </div>
-  );
-}
-
-/* ───────────── hot function lab ───────────── */
+/* ───────────── hot code ───────────── */
 
 export function HotLab() {
   const [n, setN] = useState(0);
-  const hot = n >= 5;
-  const cost = hot ? 1 : 4;
-  return (
-    <div className="d2-col" style={{ gap: 16 }}>
-      <div className="d2-row" style={{ gap: 28, flexWrap: "nowrap", alignItems: "stretch" }}>
-        <div style={{ width: 600, flex: "none" }}>
-          <CodeView
-            size="sm"
-            code={`function add(a, b) {\n  return a + b;\n}\n\nadd(1, 2);`}
-            active={5}
-          />
-        </div>
-        <div className="d2-col d2-grow" style={{ gap: 14 }}>
-          <div className={`d4-heat ${hot ? "is-hot" : ""}`}>
-            <span>add() called</span>
-            <b>{n}×</b>
-            <div className="d4-heat-bar">
-              <i style={{ width: `${Math.min(100, (n / 5) * 100)}%` }} />
-            </div>
-            <em>
-              {hot
-                ? "🔥 HOT: recompiled to optimized machine code"
-                : "warming up… running as plain bytecode"}
-            </em>
-          </div>
-          <div className="d4-costs">
-            {Array.from({ length: Math.min(n, 10) }, (_, k) => (
-              <i
-                key={k}
-                className={k >= 5 ? "is-fast" : ""}
-                style={{ width: `${(k >= 5 ? 1 : 4) * 26}px` }}
-              />
-            ))}
-          </div>
-          <p className="d1-note">
-            Each call costs {cost} unit{cost > 1 ? "s" : ""} now.{" "}
-            {hot
-              ? "Optimized code is far cheaper per call."
-              : "Keep calling: the engine is counting."}
-          </p>
-        </div>
-      </div>
-      <div className="d2-row">
-        <Btn primary onClick={() => setN((x) => x + 1)}>
-          add(1, 2)
-        </Btn>
-        <Btn onClick={() => setN((x) => x + 5)}>×5</Btn>
-        <Btn onClick={() => setN(0)}>Reset</Btn>
-      </div>
-    </div>
-  );
-}
-
-/* ───────────── clickable anatomy (engine parts, execution context parts…) ───────────── */
-
-export interface Part {
-  id: string;
-  title: string;
-  body: ReactNode;
-  tag?: string;
-}
-
-export function Anatomy({ parts, layout }: { parts: readonly Part[]; layout?: "row" | "grid" }) {
-  const [id, setId] = useState(parts[0]?.id ?? "");
-  const p = parts.find((x) => x.id === id) ?? (parts[0] as Part);
-  return (
-    <div className="d4-anat">
-      <div className={`d4-anat-parts is-${layout ?? "grid"}`}>
-        {parts.map((x) => (
-          <button
-            key={x.id}
-            type="button"
-            className={`d4-part ${x.id === id ? "is-on" : ""}`}
-            onClick={() => setId(x.id)}
-          >
-            {x.tag && <small>{x.tag}</small>}
-            {x.title}
-          </button>
-        ))}
-      </div>
-      <div className="d4-anat-body" key={p.id}>
-        <h3>{p.title}</h3>
-        <div>{p.body}</div>
-      </div>
-    </div>
-  );
-}
-
-/* ───────────── event loop board ───────────── */
-
-export function RuntimeBoard() {
-  const [i, setI] = useState(0);
-  const f = RUNTIME[i] as (typeof RUNTIME)[number];
-  const code = (S["runtime"] as { code: string }).code;
-  const lit = (x: string) => (f.lit.includes(x as never) ? "is-lit" : "");
-  const { lines } = split(f.out);
-  return (
-    <div className="d2-col" style={{ gap: 12 }}>
-      <div className="d4-machine">
-        <div style={{ width: 640, flex: "none" }}>
-          <CodeView code={code} active={f.line} size="sm" />
-        </div>
-        <div className="d4-rt">
-          <div className="d4-rt-engine">
-            <div className="d4-rt-label">JS ENGINE</div>
-            <div className={`d4-rt-box ${lit("stack")}`}>
-              <div className="d4-colhead">CALL STACK</div>
-              {f.stack.map((s) => (
-                <span key={s + i} className="d4-chip is-fn">
-                  {s}
-                </span>
-              ))}
-              {f.stack.length === 0 && <em>empty</em>}
-            </div>
-          </div>
-          <div className="d4-rt-browser">
-            <div className="d4-rt-label">BROWSER</div>
-            <div className={`d4-rt-box ${lit("webapis")}`}>
-              <div className="d4-colhead">WEB APIs</div>
-              {f.webapis.map((s) => (
-                <span key={s} className="d4-chip is-api">
-                  {s}
-                </span>
-              ))}
-              {f.webapis.length === 0 && <em>nothing waiting</em>}
-            </div>
-            <div className={`d4-rt-loop ${lit("loop")}`}>⟳ EVENT LOOP</div>
-            <div className={`d4-rt-box ${lit("queue")}`}>
-              <div className="d4-colhead">CALLBACK QUEUE</div>
-              {f.queue.map((s) => (
-                <span key={s + i} className="d4-chip is-q">
-                  {s}
-                </span>
-              ))}
-              {f.queue.length === 0 && <em>empty</em>}
-            </div>
-          </div>
-        </div>
-        <div className="d4-sidecol" style={{ width: 200, minWidth: 200, flex: "none" }}>
-          <Terminal lines={lines} />
-        </div>
-      </div>
-      <p className="d1-note" key={i}>
-        {f.note}
-      </p>
-      <StepBar index={i} last={RUNTIME.length - 1} onIndex={setI} autoMs={3400} />
-    </div>
-  );
-}
-
-/* ───────────── stack overflow ───────────── */
-
-export function StackOverflow() {
-  const [n, setN] = useState(0);
-  const [on, setOn] = useState(false);
-  const MAX = 9;
+  const [auto, setAuto] = useState(false);
+  const HOT = 6;
   useEffect(() => {
-    if (!on) return;
-    if (n > MAX) {
-      setOn(false);
+    if (!auto) return;
+    if (n >= 12) {
+      setAuto(false);
       return;
     }
-    const id = setTimeout(() => setN((x) => x + 1), 380);
-    return () => clearTimeout(id);
-  }, [on, n]);
-  const crashed = n > MAX;
-  const depth = Math.min(n, MAX);
+    const t = setTimeout(() => setN((x) => x + 1), 450);
+    return () => clearTimeout(t);
+  }, [auto, n]);
+  const hot = n >= HOT;
   return (
     <div className="d2-col" style={{ gap: 14 }}>
-      <div className="d2-row" style={{ gap: 28, flexWrap: "nowrap", alignItems: "stretch" }}>
-        <div style={{ width: 520, flex: "none" }}>
-          <CodeView
-            code={(S["overflow"] as { code: string }).code}
-            size="sm"
-            active={crashed ? 2 : n > 0 ? 2 : 4}
-          />
-        </div>
-        <div className="d4-so">
-          <div className="d4-colhead">
-            CALL STACK <small>limit reached → crash</small>
+      <Z z={1.25}>
+        <div className="d2-row" style={{ gap: 28, flexWrap: "nowrap", alignItems: "stretch" }}>
+          <div style={{ width: 600, flex: "none" }}>
+            <CodeView
+              size="sm"
+              code={`function add(a, b) {\n  return a + b;\n}\n\nfor (var i = 0; i < 12; i++) {\n  add(i, 1);\n}`}
+              active={n === 0 ? undefined : 6}
+            />
           </div>
-          <div className={`d4-so-stack ${crashed ? "is-crash" : ""}`}>
-            {Array.from({ length: depth }, (_, k) => (
-              <div key={k} className="d4-so-ec" style={{ order: -k }}>
-                recurse() <small>#{k + 1}</small>
+          <div className="d2-col d2-grow" style={{ gap: 12 }}>
+            <div className={`d4-heat ${hot ? "is-hot" : ""}`}>
+              <span>profiler: add() called</span>
+              <b>{n}×</b>
+              <div className="d4-heat-bar">
+                <i style={{ width: `${Math.min(100, (n / HOT) * 100)}%` }} />
+                <u style={{ left: "100%" }}>hot</u>
               </div>
-            ))}
+              <em>
+                {hot
+                  ? "🔥 add() is HOT: the engine recompiles it into optimized machine code"
+                  : n === 0
+                    ? "press Run: the engine starts with the quick-to-start version"
+                    : "counting calls… still running as plain bytecode"}
+              </em>
+            </div>
+            <div className="d4-costs">
+              {Array.from({ length: Math.min(n, 12) }, (_, k) => (
+                <i
+                  key={k}
+                  className={k >= HOT ? "is-fast" : ""}
+                  title={k >= HOT ? "optimized" : "bytecode"}
+                />
+              ))}
+            </div>
+            <div className="d4-key">
+              <span className="k-slow">■ bytecode call: slower</span>
+              <span className="k-fast">■ optimized call: much faster</span>
+            </div>
           </div>
         </div>
-        <div className="d2-col d2-grow">
-          <Terminal
-            lines={[]}
-            error={crashed ? "RangeError: Maximum call stack size exceeded" : undefined}
-            empty={on ? "recursing…" : "press Start"}
-          />
-        </div>
-      </div>
+      </Z>
       <p className="d1-note">
-        Every call needs an execution context, and nothing ever returns here. Real engines allow
-        roughly ten thousand frames; we show nine.
+        {hot
+          ? "Optimized code relies on assumptions (here: a and b are always numbers). If an assumption breaks, the engine throws the fast version away and falls back."
+          : "Code that runs again and again is worth the extra work of optimizing. Code that runs once is not."}
       </p>
       <div className="d2-row">
         <Btn
           primary
           onClick={() => {
             setN(0);
-            setOn(true);
+            setAuto(true);
           }}
         >
-          ▶ Call recurse()
+          ▶ Run the loop
         </Btn>
         <Btn
           onClick={() => {
+            setAuto(false);
             setN(0);
-            setOn(false);
           }}
         >
           Reset
@@ -650,213 +372,3 @@ export function StackOverflow() {
     </div>
   );
 }
-
-/* ───────────── scope rings ───────────── */
-
-function Ring({
-  node,
-  path,
-  found,
-  step,
-}: {
-  node: ScopeNode;
-  path: string[];
-  found: string | null;
-  step: number;
-}) {
-  const idx = path.indexOf(node.id);
-  const visited = idx >= 0 && idx <= step;
-  const isFound = found === node.id && visited;
-  return (
-    <div
-      className={`d4-ring ${visited ? "is-visit" : ""} ${isFound ? "is-found" : ""} lvl-${node.id}`}
-    >
-      <div className="d4-ring-head">
-        {node.title}
-        <code>{node.vars.join(", ")}</code>
-      </div>
-      <div className="d4-ring-kids">
-        {node.children?.map((c) => (
-          <Ring key={c.id} node={c} path={path} found={found} step={step} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export function ScopeRings() {
-  const [li, setLi] = useState(0);
-  const [step, setStep] = useState(-1);
-  const l = LOOKUPS[li] as (typeof LOOKUPS)[number];
-  useEffect(() => {
-    if (step < 0 || step >= l.path.length) return;
-    const id = setTimeout(() => setStep((s) => s + 1), 650);
-    return () => clearTimeout(id);
-  }, [step, l]);
-  const done = step >= l.path.length - 1 && step >= 0;
-  return (
-    <div className="d2-col" style={{ gap: 14 }}>
-      <div className="d2-row" style={{ gap: 20 }}>
-        <span className="d1-cap">Inside second(), look up:</span>
-        <Seg
-          label="variable"
-          value={String(li)}
-          onChange={(x) => {
-            setLi(Number(x));
-            setStep(-1);
-          }}
-          options={LOOKUPS.map((x, n) => ({ id: String(n), label: x.name }))}
-        />
-        <Btn primary onClick={() => setStep(0)}>
-          🔍 Look it up
-        </Btn>
-      </div>
-      <div className="d4-rings">
-        <Ring node={SCOPE_TREE} path={l.path} found={l.found} step={step} />
-      </div>
-      <p className="d1-note" key={`${li}-${done}`}>
-        {done
-          ? l.why
-          : "The engine always starts in the current scope and walks outwards, one level at a time."}
-        {done && !l.found && <b className="d4-bad"> ✖</b>}
-      </p>
-    </div>
-  );
-}
-
-/* ───────────── garbage collector ───────────── */
-
-interface GNode {
-  id: string;
-  label: string;
-  x: number;
-  y: number;
-}
-const GN: GNode[] = [
-  { id: "a", label: "user", x: 12, y: 18 },
-  { id: "b", label: "cart", x: 40, y: 18 },
-  { id: "c", label: "items[]", x: 68, y: 18 },
-  { id: "d", label: "temp", x: 12, y: 62 },
-  { id: "e", label: "old cart", x: 40, y: 62 },
-  { id: "f", label: "cache", x: 68, y: 62 },
-];
-const EDGES: [string, string][] = [
-  ["a", "b"],
-  ["b", "c"],
-  ["d", "e"],
-  ["e", "c"],
-  ["f", "c"],
-];
-
-export function GcLab() {
-  const [roots, setRoots] = useState<Record<string, boolean>>({ a: true, d: true });
-  const [phase, setPhase] = useState<"idle" | "mark" | "sweep">("idle");
-  const [swept, setSwept] = useState<string[]>([]);
-  const reach = useMemo(() => {
-    const seen = new Set<string>();
-    const go = (id: string) => {
-      if (seen.has(id)) return;
-      seen.add(id);
-      EDGES.filter(([f]) => f === id).forEach(([, t]) => go(t));
-    };
-    Object.entries(roots).forEach(([id, on]) => on && go(id));
-    return seen;
-  }, [roots]);
-  const timer = useRef<ReturnType<typeof setTimeout>[]>([]);
-  useEffect(() => () => timer.current.forEach(clearTimeout), []);
-  const run = () => {
-    timer.current.forEach(clearTimeout);
-    setSwept([]);
-    setPhase("mark");
-    timer.current = [
-      setTimeout(() => {
-        setPhase("sweep");
-        setSwept(GN.filter((g) => !reach.has(g.id)).map((g) => g.id));
-      }, 1600),
-      setTimeout(() => setPhase("idle"), 3400),
-    ];
-  };
-  const toggle = (id: string) => {
-    setRoots((r) => ({ ...r, [id]: !r[id] }));
-    setPhase("idle");
-    setSwept([]);
-  };
-  const dead = GN.filter((g) => !reach.has(g.id)).length;
-  return (
-    <div className="d2-col" style={{ gap: 14 }}>
-      <div className="d4-gc">
-        <svg
-          viewBox="0 0 100 80"
-          preserveAspectRatio="none"
-          className="d4-gc-edges"
-          aria-hidden="true"
-        >
-          {EDGES.map(([f, t]) => {
-            const a = GN.find((g) => g.id === f) as GNode;
-            const b = GN.find((g) => g.id === t) as GNode;
-            return (
-              <line
-                key={f + t}
-                x1={a.x + 9}
-                y1={a.y * 0.88 + 9}
-                x2={b.x + 9}
-                y2={b.y * 0.88 + 9}
-                className={reach.has(f) && phase !== "idle" ? "is-mark" : ""}
-              />
-            );
-          })}
-        </svg>
-        {GN.map((g) => {
-          const isRoot = g.id in roots;
-          const alive = reach.has(g.id);
-          const gone = swept.includes(g.id);
-          return (
-            <div
-              key={g.id}
-              className={`d4-node ${phase === "mark" && alive ? "is-marked" : ""} ${gone ? "is-gone" : ""} ${!alive && phase === "idle" ? "is-orphan" : ""}`}
-              style={{ left: `${g.x}%`, top: `${g.y * 1.1}%` }}
-            >
-              {isRoot && (
-                <button
-                  type="button"
-                  className={`d4-root ${roots[g.id] ? "is-on" : ""}`}
-                  onClick={() => toggle(g.id)}
-                  title="toggle this reference from the stack"
-                >
-                  {roots[g.id] ? "root ✂" : "cut ✓"}
-                </button>
-              )}
-              {g.label}
-            </div>
-          );
-        })}
-      </div>
-      <p className="d1-note">
-        {phase === "mark" &&
-          "Mark: starting from the roots, everything reachable is marked as alive."}
-        {phase === "sweep" &&
-          `Sweep: ${swept.length} unmarked object${swept.length === 1 ? "" : "s"} freed.`}
-        {phase === "idle" &&
-          (dead
-            ? `${dead} object${dead === 1 ? " is" : "s are"} unreachable. Run the collector to free them.`
-            : "Everything is reachable from a root, so nothing can be freed. Cut a root reference (click ✂) to see what changes.")}
-      </p>
-      <div className="d2-row">
-        <Btn primary onClick={run}>
-          ♻ Run garbage collector
-        </Btn>
-        <Btn
-          onClick={() => {
-            setRoots({ a: true, d: true });
-            setSwept([]);
-            setPhase("idle");
-          }}
-        >
-          Reset
-        </Btn>
-      </div>
-    </div>
-  );
-}
-
-export type { St };

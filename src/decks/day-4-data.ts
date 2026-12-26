@@ -1,13 +1,14 @@
 /**
- * Day 4: how JavaScript works behind the scenes. Every code sample here is really run by
- * `src/test/day-4.test.ts` (as a classic script, like a browser would), and every printed result and
- * every walkthrough frame is checked against that run.
+ * Day 5 deck (JavaScript engine). Every sample is really run by `src/test/day-4.test.ts` (classic script,
+ * like a browser) and every displayed output and walkthrough frame is checked against that run.
  */
 
 export interface Sample {
   code: string;
-  /** What the console shows, an uncaught error counting as its last line. */
+  /** What the console shows; an uncaught error counts as the last line. */
   out: string[];
+  /** The page contains a <button> (default: no button, querySelector returns null). */
+  button?: boolean;
 }
 
 export const S: Record<string, Sample> = {
@@ -19,27 +20,63 @@ console.log("Line 2");`,
   },
   runtimeError: {
     code: `console.log("Line 1");
-var btn = document.querySelector("#btn");
+var btn = document.querySelector("button");
 console.log(btn);
-btn.addEvenetListener("click", function () {});
+btn.addEventListener("click", function () {
+  console.log("Clicked");
+});
 console.log("Line 2");`,
-    out: ["Line 1", '<button id="btn">', "TypeError: btn.addEvenetListener is not a function"],
+    out: [
+      "Line 1",
+      "null",
+      "TypeError: Cannot read properties of null (reading 'addEventListener')",
+    ],
   },
-  stack: {
-    code: `var firstName = "omar";
-var firstFunc = function () {
-  var a = 1;
-  var b = second();
-  a = a + b;
-  return a;
+  execDemo: {
+    code: `var a = 2;
+var b = a + 3;
+console.log(b);`,
+    out: ["5"],
+  },
+  anatomy: {
+    code: `var year = 2026;
+var user = { name: "Mona", age: 21 };
+function show() {
+  console.log(user.name);
+}
+show();`,
+    out: ["Mona"],
+  },
+  phaseDemo: {
+    code: `var a = 1;
+let b = 2;
+function f() {}
+console.log(a + b);`,
+    out: ["3"],
+  },
+  ec1: {
+    code: `var firstName = "Mona";
+var firstFunction = function () {
+  console.log("First Function");
 };
 function second() {
-  var c = 2;
-  return c;
+  console.log("Second Function");
 }
-var result = firstFunc();
-console.log(result);`,
-    out: ["3"],
+var result = firstFunction;`,
+    out: [],
+  },
+  ec2: {
+    code: `var firstName = "Mona";
+var firstFunction = function () {
+  var msg = "First Function";
+  console.log(msg);
+};
+function second() {
+  console.log("Second Function");
+}
+firstFunction();
+second();`,
+    out: ["First Function", "Second Function"],
   },
   order: {
     code: `function a() {
@@ -53,48 +90,38 @@ function b() {
 a();`,
     out: ["a starts", "b runs", "a ends"],
   },
-  overflow: {
-    code: `function recurse() {
-  recurse();
+  runtimeAsync: {
+    code: `var firstName = "Mona";
+function second() {
+  console.log("Second Function");
 }
-recurse();`,
-    out: ["RangeError: Maximum call stack size exceeded"],
+var btn = document.querySelector("button");
+btn.addEventListener("click", function () {
+  second();
+});
+setTimeout(function () {
+  console.log("Timer finished");
+}, 2000);
+console.log(firstName);`,
+    out: ["Mona", "Timer finished", "Second Function"],
+    button: true,
   },
-  thisMethod: {
-    code: `var jonas = {
-  year: 1989,
-  calcAge: function () {
-    return 2037 - this.year;
-  }
-};
-console.log(jonas.calcAge());`,
-    out: ["48"],
+  order2: {
+    code: `console.log("A");
+setTimeout(function () {
+  console.log("B");
+}, 0);
+console.log("C");`,
+    out: ["A", "C", "B"],
   },
-  thisSloppy: {
-    code: `function test() {
-  console.log(this === globalThis);
-}
-test();`,
-    out: ["true"],
-  },
-  thisStrict: {
-    code: `"use strict";
+  inside: {
+    code: `var x = 10;
 function test() {
-  console.log(this);
+  var y = 5;
+  console.log(x + y);
 }
 test();`,
-    out: ["undefined"],
-  },
-  thisArrow: {
-    code: `var user = {
-  name: "Ali",
-  later: function () {
-    var arrow = () => this.name;
-    return arrow();
-  }
-};
-console.log(user.later());`,
-    out: ["Ali"],
+    out: ["15"],
   },
   thisLost: {
     code: `var x = 10;
@@ -114,80 +141,51 @@ function test() {
 test();`,
     out: ["undefined", "TypeError: Cannot read properties of undefined (reading 'x')"],
   },
-  sloppyGlobal: {
-    code: `x = 5;
-console.log(x);`,
-    out: ["5"],
-  },
-  strictGlobal: {
-    code: `"use strict";
-x = 5;
-console.log(x);`,
-    out: ["ReferenceError: x is not defined"],
-  },
-  sloppyDup: {
-    code: `function test(a, a, b) {
-  console.log(a + b);
+  scopeGlobal: {
+    code: `var site = "ITI";
+function show() {
+  console.log(site);
 }
-test(2, 3, 4);`,
-    out: ["7"],
+show();`,
+    out: ["ITI"],
   },
-  strictDup: {
-    code: `"use strict";
-function test(a, a, b) {
-  console.log(a + b);
+  scopeFunction: {
+    code: `function calc() {
+  var total = 42;
+  console.log(total);
 }
-test(2, 3, 4);`,
-    out: ["SyntaxError: Duplicate parameter name not allowed in this context"],
+calc();
+console.log(total);`,
+    out: ["42", "ReferenceError: total is not defined"],
+  },
+  scopeBlock: {
+    code: `if (true) {
+  let a = 1;
+  var b = 2;
+}
+console.log(b);
+console.log(a);`,
+    out: ["2", "ReferenceError: a is not defined"],
   },
   scope: {
-    code: `const myName = "ali";
-function first() {
+    code: `const myName = "Mona";
+function firstName() {
   const age = 30;
   if (age >= 30) {
-    const salary = 10000;
-    var gender = "male";
+    const salary = 1000;
+    var gender = "Male";
   }
   function second() {
     let job = "Developer";
-    console.log(myName, age, job, gender);
+    console.log(myName);
+    console.log(age);
+    console.log(job);
     console.log(salary);
   }
   second();
 }
-first();`,
-    out: ["ali 30 Developer male", "ReferenceError: salary is not defined"],
-  },
-  blockVar: {
-    code: `if (true) {
-  var x = 10;
-}
-console.log(x);`,
-    out: ["10"],
-  },
-  blockLet: {
-    code: `if (true) {
-  let x = 10;
-}
-console.log(x);`,
-    out: ["ReferenceError: x is not defined"],
-  },
-  blockConst: {
-    code: `if (true) {
-  const x = 10;
-}
-console.log(x);`,
-    out: ["ReferenceError: x is not defined"],
-  },
-  shadow: {
-    code: `var x = 10;
-function test() {
-  var x = 5;
-  console.log(x);
-}
-test();
-console.log(x);`,
-    out: ["5", "10"],
+firstName();`,
+    out: ["Mona", "30", "Developer", "ReferenceError: salary is not defined"],
   },
   chain: {
     code: `var a = "Jonas";
@@ -206,22 +204,21 @@ function third() {
 }`,
     out: ["ReferenceError: c is not defined"],
   },
+  shadow: {
+    code: `var x = 10;
+function test() {
+  var x = 5;
+  console.log(x);
+}
+test();
+console.log(x);`,
+    out: ["5", "10"],
+  },
   hoistVar: {
     code: `console.log(x);
 var x = 10;
 console.log(x);`,
     out: ["undefined", "10"],
-  },
-  hoistMix: {
-    code: `console.log(city);
-greet();
-console.log(age);
-var city = "Menoufia";
-let age = 21;
-function greet() {
-  console.log("hi");
-}`,
-    out: ["undefined", "hi", "ReferenceError: Cannot access 'age' before initialization"],
   },
   tdz: {
     code: `console.log(x);
@@ -229,9 +226,11 @@ let x = 5;
 console.log(x);`,
     out: ["ReferenceError: Cannot access 'x' before initialization"],
   },
-  notDefined: {
-    code: `console.log(y);`,
-    out: ["ReferenceError: y is not defined"],
+  tdzConst: {
+    code: `console.log(x);
+const x = 5;
+console.log(x);`,
+    out: ["ReferenceError: Cannot access 'x' before initialization"],
   },
   fnDecl: {
     code: `test();
@@ -254,24 +253,35 @@ let test = function () {
 };`,
     out: ["ReferenceError: Cannot access 'test' before initialization"],
   },
+  hoistMix: {
+    code: `console.log(city);
+greet();
+console.log(age);
+var city = "Menoufia";
+let age = 21;
+function greet() {
+  console.log("hi");
+}`,
+    out: ["undefined", "hi", "ReferenceError: Cannot access 'age' before initialization"],
+  },
   closure: {
     code: `function booking() {
   var counter = 0;
   return function () {
-    console.log(counter++);
+    console.log(++counter);
   };
 }
 var result = booking();
 result();
 result();
 result();`,
-    out: ["0", "1", "2"],
+    out: ["1", "2", "3"],
   },
   closureTwo: {
     code: `function booking() {
   var counter = 0;
   return function () {
-    console.log(counter++);
+    console.log(++counter);
   };
 }
 var a = booking();
@@ -279,55 +289,102 @@ var b = booking();
 a();
 a();
 b();`,
-    out: ["0", "1", "0"],
+    out: ["1", "2", "1"],
   },
-  primitives: {
-    code: `var a = 5;
-var b = a;
-b = 9;
-console.log(a, b);`,
-    out: ["5 9"],
-  },
-  refs: {
-    code: `var me = { name: "Jonas", age: 46 };
-var friend = me;
-friend.age = 47;
-console.log(me.age);`,
-    out: ["47"],
-  },
-  lifecycle: {
-    code: `function convert() {
-  var temp = 23.7;
-  temp = temp + 5;
-  return Math.round(temp);
+  closureBank: {
+    code: `function createAccount() {
+  var balance = 100;
+  return function deposit(n) {
+    balance = balance + n;
+    return balance;
+  };
 }
-console.log(convert());`,
-    out: ["29"],
+var mine = createAccount();
+console.log(mine(50));
+console.log(mine(25));
+console.log(balance);`,
+    out: ["150", "175", "ReferenceError: balance is not defined"],
   },
-  runtime: {
-    code: `console.log("start");
-setTimeout(function () {
-  console.log("timer");
-}, 2000);
-btn.addEventListener("click", function () {
-  console.log("click");
-});
-console.log("end");`,
-    out: ["start", "end", "timer", "click"],
+  blockVar: {
+    code: `if (true) {
+  var x = 10;
+}
+console.log(x);`,
+    out: ["10"],
+  },
+  blockLet: {
+    code: `if (true) {
+  let x = 10;
+}
+console.log(x);`,
+    out: ["ReferenceError: x is not defined"],
   },
 };
 
 /* ───────── tokens and AST of  var AST = "is Tree";  (checked against acorn in the tests) ───────── */
 
 export const AST_SRC = 'var AST = "is Tree";';
+export const AST_TOKENS = [
+  { text: "var", kind: "Keyword" },
+  { text: "AST", kind: "Identifier" },
+  { text: "=", kind: "Equal" },
+  { text: '"is Tree"', kind: "String" },
+  { text: ";", kind: "Semicolon" },
+] as const;
 
-export const AST_TOKENS: { text: string; kind: string; node: string }[] = [
-  { text: "var", kind: "Keyword", node: '"kind": "var"' },
-  { text: "AST", kind: "Identifier", node: '"name": "AST"' },
-  { text: "=", kind: "Equal", node: '"type": "VariableDeclarator"' },
-  { text: '"is Tree"', kind: "String", node: '"value": "is Tree"' },
-  { text: ";", kind: "Semicolon", node: '"type": "VariableDeclaration"' },
-];
+/** Tree nodes in the order the builder reveals them, with the tokens that each one comes from. */
+export const AST_NODES = [
+  {
+    id: "prog",
+    label: "Program",
+    sub: "the whole file",
+    x: 220,
+    y: 10,
+    parent: null,
+    tokens: [0, 1, 2, 3, 4],
+    tone: "grey",
+  },
+  {
+    id: "decl",
+    label: "VariableDeclaration",
+    sub: 'kind: "var"',
+    x: 220,
+    y: 100,
+    parent: "prog",
+    tokens: [0, 4],
+    tone: "red",
+  },
+  {
+    id: "dr",
+    label: "VariableDeclarator",
+    sub: "one name = one value",
+    x: 220,
+    y: 190,
+    parent: "decl",
+    tokens: [2],
+    tone: "blue",
+  },
+  {
+    id: "id",
+    label: "Identifier",
+    sub: 'name: "AST"',
+    x: 20,
+    y: 285,
+    parent: "dr",
+    tokens: [1],
+    tone: "green",
+  },
+  {
+    id: "lit",
+    label: "Literal",
+    sub: 'value: "is Tree"',
+    x: 420,
+    y: 285,
+    parent: "dr",
+    tokens: [3],
+    tone: "amber",
+  },
+] as const;
 
 export const AST_TREE = {
   type: "Program",
@@ -345,11 +402,10 @@ export const AST_TREE = {
     },
   ],
 };
-export const AST_JSON = JSON.stringify(AST_TREE, null, 2);
 
 /* ───────── the call-stack machine: frames ───────── */
 
-export type St = "undef" | "tdz" | "fn" | "ref" | "dead";
+export type St = "undef" | "tdz" | "fn" | "ref" | "hit";
 export interface V {
   n: string;
   v: string;
@@ -357,14 +413,19 @@ export interface V {
 }
 export interface EC {
   name: string;
-  kind: "global" | "fn" | "block";
+  kind: "global" | "fn";
   vars: V[];
+  /** Which phase this context is in right now. */
+  ph?: "creation" | "execution" | undefined;
+  this?: string;
+  outer?: string;
 }
 export interface HeapItem {
   id: string;
   title: string;
   rows?: string[];
-  kind?: "fn" | "obj" | "closure";
+  kind?: "fn" | "obj" | "closure" | "env";
+  hl?: boolean;
 }
 export interface MFrame {
   line: number;
@@ -373,370 +434,670 @@ export interface MFrame {
   stack: EC[];
   heap?: HeapItem[];
   out?: string[];
-  /** The scope chain of the running context, innermost first. */
+  /** Lines being scanned by the creation phase. */
+  hot?: number[];
+  banner?: string;
   chain?: string[];
 }
 
-type VarSpec = [string, string, St?];
-const ec = (name: string, kind: EC["kind"], ...vars: VarSpec[]): EC => ({
-  name,
-  kind,
-  vars: vars.map(([n, v, st]) => (st ? { n, v, st } : { n, v })),
+type VS = [string, string, St?];
+const vars = (v: VS[]): V[] => v.map(([n, val, st]) => (st ? { n, v: val, st } : { n, v: val }));
+const U = (n: string): VS => [n, "undefined", "undef"];
+const T = (n: string): VS => [n, "‹uninitialized›", "tdz"];
+const Fn = (n: string): VS => [n, `ƒ ${n}`, "fn"];
+
+const G = (ph: EC["ph"], v: VS[], extra: Partial<EC> = {}): EC => ({
+  name: "Global",
+  kind: "global",
+  ph,
+  vars: vars(v),
+  this: "window",
+  outer: "null",
+  ...extra,
 });
-const G = (...vars: VarSpec[]) => ec("Global", "global", ...vars);
-const F = (name: string, ...vars: VarSpec[]) => ec(name, "fn", ...vars);
+const F = (name: string, ph: EC["ph"], v: VS[], extra: Partial<EC> = {}): EC => ({
+  name,
+  kind: "fn",
+  ph,
+  vars: vars(v),
+  this: "window",
+  outer: "→ Global",
+  ...extra,
+});
 const fr = (
   line: number,
   note: string,
   stack: EC[],
-  extra: Partial<Pick<MFrame, "heap" | "out" | "chain">> = {},
+  extra: Partial<Pick<MFrame, "heap" | "out" | "hot" | "banner" | "chain">> = {},
 ): MFrame => ({ line, note, stack, ...extra });
 
-const fnF: VarSpec = ["firstFunc", "ƒ firstFunc", "fn"];
-const fnS: VarSpec = ["second", "ƒ second", "fn"];
+const CREATE_DONE = "Creation phase complete  →  Execution phase starts";
 
 export const W: Record<string, MFrame[]> = {
-  stack: [
-    fr(
-      1,
-      "Creation phase: before any line runs, the engine scans the top level and registers every name.",
-      [
-        G(["firstName", "undefined", "undef"], ["firstFunc", "undefined", "undef"], fnS, [
-          "result",
-          "undefined",
-          "undef",
-        ]),
-      ],
-    ),
-    fr(1, "Execution phase, line 1: firstName gets its value.", [
-      G(["firstName", '"omar"'], ["firstFunc", "undefined", "undef"], fnS, [
-        "result",
-        "undefined",
-        "undef",
-      ]),
+  anatomy: [
+    fr(1, "A primitive (a number) is stored right inside its variable's slot on the call stack.", [
+      G(undefined, [["year", "2026"]]),
     ]),
     fr(
       2,
-      "firstFunc is a var holding a function expression: it only becomes a function when this line runs.",
-      [G(["firstName", '"omar"'], fnF, fnS, ["result", "undefined", "undef"])],
+      "An object does not fit in a slot. It is allocated in the heap, and the variable only keeps its address.",
+      [
+        G(undefined, [
+          ["year", "2026"],
+          ["user", "→ #1", "ref"],
+        ]),
+      ],
+      { heap: [{ id: "1", title: "#1 object", kind: "obj", rows: ['name: "Mona"', "age: 21"] }] },
     ),
     fr(
-      12,
-      "Calling firstFunc() creates a new execution context and pushes it on top of the stack.",
+      3,
+      "A function is an object too. Its code lives in the heap; show holds a reference to it.",
       [
-        F("firstFunc()", ["a", "undefined", "undef"], ["b", "undefined", "undef"]),
-        G(["firstName", '"omar"'], fnF, fnS, ["result", "undefined", "undef"]),
+        G(undefined, [
+          ["year", "2026"],
+          ["user", "→ #1", "ref"],
+          ["show", "→ #2", "ref"],
+        ]),
       ],
+      {
+        heap: [
+          { id: "1", title: "#1 object", kind: "obj", rows: ['name: "Mona"', "age: 21"] },
+          { id: "2", title: "#2 ƒ show", kind: "fn", rows: ["function code"] },
+        ],
+      },
     ),
-    fr(3, "Inside firstFunc: a gets 1.", [
-      F("firstFunc()", ["a", "1"], ["b", "undefined", "undef"]),
-      G(["firstName", '"omar"'], fnF, fnS, ["result", "undefined", "undef"]),
+    fr(
+      6,
+      "Calling show() pushes a new frame on the call stack. The stack tracks where execution is.",
+      [
+        { name: "show()", kind: "fn", vars: [] },
+        G(undefined, [
+          ["year", "2026"],
+          ["user", "→ #1", "ref"],
+          ["show", "→ #2", "ref"],
+        ]),
+      ],
+      {
+        heap: [
+          { id: "1", title: "#1 object", kind: "obj", rows: ['name: "Mona"', "age: 21"] },
+          { id: "2", title: "#2 ƒ show", kind: "fn", rows: ["function code"] },
+        ],
+      },
+    ),
+    fr(
+      4,
+      "user.name: follow the address from the stack into the heap and read name.",
+      [
+        { name: "show()", kind: "fn", vars: [] },
+        G(undefined, [
+          ["year", "2026"],
+          ["user", "→ #1", "ref"],
+          ["show", "→ #2", "ref"],
+        ]),
+      ],
+      {
+        heap: [
+          { id: "1", title: "#1 object", kind: "obj", rows: ['name: "Mona"', "age: 21"], hl: true },
+          { id: "2", title: "#2 ƒ show", kind: "fn", rows: ["function code"] },
+        ],
+        out: ["Mona"],
+      },
+    ),
+    fr(
+      6,
+      "show() finished, so its frame is popped. The object stays in the heap while something still points to it.",
+      [
+        G(undefined, [
+          ["year", "2026"],
+          ["user", "→ #1", "ref"],
+          ["show", "→ #2", "ref"],
+        ]),
+      ],
+      {
+        heap: [
+          { id: "1", title: "#1 object", kind: "obj", rows: ['name: "Mona"', "age: 21"] },
+          { id: "2", title: "#2 ƒ show", kind: "fn", rows: ["function code"] },
+        ],
+        out: ["Mona"],
+      },
+    ),
+  ],
+
+  phaseDemo: [
+    fr(
+      1,
+      "Before a single line runs, the engine creates the Global Execution Context and scans the top-level code.",
+      [G("creation", [])],
+      { hot: [1, 2, 3] },
+    ),
+    fr(
+      1,
+      "var a: a binding is created right now and initialized with undefined.",
+      [G("creation", [U("a")])],
+      { hot: [1] },
+    ),
+    fr(
+      2,
+      "let b: the binding is created too, but stays uninitialized. Touching it now would throw (temporal dead zone).",
+      [G("creation", [U("a"), T("b")])],
+      { hot: [2] },
+    ),
+    fr(
+      3,
+      "function f: the whole function is stored and ready, before any line runs.",
+      [G("creation", [U("a"), T("b"), Fn("f")])],
+      { hot: [3] },
+    ),
+    fr(
+      1,
+      "The context also binds this and the outer scope reference. The creation phase is over; nothing has run yet.",
+      [G("creation", [U("a"), T("b"), Fn("f")])],
+      { banner: CREATE_DONE },
+    ),
+    fr(1, "Execution phase, line 1: the existing binding a receives its value.", [
+      G("execution", [["a", "1"], T("b"), Fn("f")]),
+    ]),
+    fr(2, "Line 2: b leaves the dead zone and receives 2.", [
+      G("execution", [["a", "1"], ["b", "2"], Fn("f")]),
+    ]),
+    fr(3, "Line 3: nothing to do, f was fully created earlier.", [
+      G("execution", [["a", "1"], ["b", "2"], Fn("f")]),
     ]),
     fr(
       4,
-      "second() is called: firstFunc pauses exactly here and second gets its own context on top.",
-      [
-        F("second()", ["c", "undefined", "undef"]),
-        F("firstFunc()", ["a", "1"], ["b", "undefined", "undef"]),
-        G(["firstName", '"omar"'], fnF, fnS, ["result", "undefined", "undef"]),
-      ],
+      "Line 4: 1 + 2 is evaluated and printed.",
+      [G("execution", [["a", "1"], ["b", "2"], Fn("f")])],
+      { out: ["3"] },
     ),
-    fr(9, "c becomes 2.", [
-      F("second()", ["c", "2"]),
-      F("firstFunc()", ["a", "1"], ["b", "undefined", "undef"]),
-      G(["firstName", '"omar"'], fnF, fnS, ["result", "undefined", "undef"]),
-    ]),
-    fr(10, "return c: second hands back 2 and its context is about to be popped.", [
-      F("second()", ["c", "2"], ["return", "2", "ref"]),
-      F("firstFunc()", ["a", "1"], ["b", "undefined", "undef"]),
-      G(["firstName", '"omar"'], fnF, fnS, ["result", "undefined", "undef"]),
-    ]),
-    fr(4, "Popped. Back in firstFunc exactly where it paused: b receives the returned 2.", [
-      F("firstFunc()", ["a", "1"], ["b", "2"]),
-      G(["firstName", '"omar"'], fnF, fnS, ["result", "undefined", "undef"]),
-    ]),
-    fr(5, "a = 1 + 2.", [
-      F("firstFunc()", ["a", "3"], ["b", "2"]),
-      G(["firstName", '"omar"'], fnF, fnS, ["result", "undefined", "undef"]),
-    ]),
-    fr(6, "return a: firstFunc is finished too and is about to be popped.", [
-      F("firstFunc()", ["a", "3"], ["b", "2"], ["return", "3", "ref"]),
-      G(["firstName", '"omar"'], fnF, fnS, ["result", "undefined", "undef"]),
-    ]),
-    fr(12, "Only the global context is left, and result finally receives 3.", [
-      G(["firstName", '"omar"'], fnF, fnS, ["result", "3"]),
+  ],
+
+  ec1: [
+    fr(
+      1,
+      "Global creation phase: the engine scans the top-level code looking for declarations.",
+      [G("creation", [])],
+      { hot: [1, 2, 5, 8] },
+    ),
+    fr(1, "var firstName gets a binding with undefined.", [G("creation", [U("firstName")])], {
+      hot: [1],
+    }),
+    fr(
+      2,
+      "firstFunction is a var, so only the name is created now. The function itself does not exist yet (it is an expression).",
+      [G("creation", [U("firstName"), U("firstFunction")])],
+      { hot: [2] },
+    ),
+    fr(
+      5,
+      "second is a function declaration, so the whole function is available immediately.",
+      [G("creation", [U("firstName"), U("firstFunction"), Fn("second")])],
+      { hot: [5] },
+    ),
+    fr(
+      8,
+      "var result: another binding with undefined.",
+      [G("creation", [U("firstName"), U("firstFunction"), Fn("second"), U("result")])],
+      { hot: [8] },
+    ),
+    fr(
+      1,
+      "this and the outer reference are bound. Creation is finished.",
+      [G("creation", [U("firstName"), U("firstFunction"), Fn("second"), U("result")])],
+      { banner: CREATE_DONE },
+    ),
+    fr(1, "Execution: firstName is assigned.", [
+      G("execution", [["firstName", '"Mona"'], U("firstFunction"), Fn("second"), U("result")]),
     ]),
     fr(
-      13,
-      "console.log(result) prints 3.",
-      [G(["firstName", '"omar"'], fnF, fnS, ["result", "3"])],
-      { out: ["3"] },
+      2,
+      "The function expression is evaluated and stored in firstFunction. It is created, not called.",
+      [
+        G("execution", [
+          ["firstName", '"Mona"'],
+          ["firstFunction", "ƒ firstFunction", "fn"],
+          Fn("second"),
+          U("result"),
+        ]),
+      ],
+    ),
+    fr(
+      8,
+      "firstFunction has no parentheses: result just receives a reference to the same function. Nothing is invoked, so nothing is printed.",
+      [
+        G("execution", [
+          ["firstName", '"Mona"'],
+          ["firstFunction", "ƒ firstFunction", "fn"],
+          Fn("second"),
+          ["result", "ƒ firstFunction", "fn"],
+        ]),
+      ],
+    ),
+  ],
+
+  ec2: [
+    fr(1, "Global creation phase: names are registered before running.", [G("creation", [])], {
+      hot: [1, 2, 6],
+    }),
+    fr(
+      6,
+      "firstName and firstFunction start as undefined, second is a complete function.",
+      [G("creation", [U("firstName"), U("firstFunction"), Fn("second")])],
+      { hot: [1, 2, 6], banner: CREATE_DONE },
+    ),
+    fr(1, "Execution: firstName = Mona.", [
+      G("execution", [["firstName", '"Mona"'], U("firstFunction"), Fn("second")]),
+    ]),
+    fr(2, "The function expression is created and stored in firstFunction.", [
+      G("execution", [
+        ["firstName", '"Mona"'],
+        ["firstFunction", "ƒ firstFunction", "fn"],
+        Fn("second"),
+      ]),
+    ]),
+    fr(
+      9,
+      "firstFunction() has parentheses: it is INVOKED. A new Function Execution Context starts its own creation phase on top of the stack.",
+      [
+        F("firstFunction()", "creation", [U("msg")]),
+        G("execution", [
+          ["firstName", '"Mona"'],
+          ["firstFunction", "ƒ firstFunction", "fn"],
+          Fn("second"),
+        ]),
+      ],
+      { hot: [3] },
+    ),
+    fr(
+      9,
+      "Its creation phase is done: msg exists, this and the outer reference are set. The function context now enters its execution phase.",
+      [
+        F("firstFunction()", "creation", [U("msg")]),
+        G("execution", [
+          ["firstName", '"Mona"'],
+          ["firstFunction", "ƒ firstFunction", "fn"],
+          Fn("second"),
+        ]),
+      ],
+      { banner: CREATE_DONE },
+    ),
+    fr(3, "Execution inside the function: msg is assigned.", [
+      F("firstFunction()", "execution", [["msg", '"First Function"']]),
+      G("execution", [
+        ["firstName", '"Mona"'],
+        ["firstFunction", "ƒ firstFunction", "fn"],
+        Fn("second"),
+      ]),
+    ]),
+    fr(
+      4,
+      "msg is printed.",
+      [
+        F("firstFunction()", "execution", [["msg", '"First Function"']]),
+        G("execution", [
+          ["firstName", '"Mona"'],
+          ["firstFunction", "ƒ firstFunction", "fn"],
+          Fn("second"),
+        ]),
+      ],
+      { out: ["First Function"] },
+    ),
+    fr(
+      10,
+      "The function ended: its context is popped and the Global context continues at the next line. second() creates a new context.",
+      [
+        F("second()", "creation", []),
+        G("execution", [
+          ["firstName", '"Mona"'],
+          ["firstFunction", "ƒ firstFunction", "fn"],
+          Fn("second"),
+        ]),
+      ],
+      { out: ["First Function"], banner: CREATE_DONE },
+    ),
+    fr(
+      7,
+      "Execution inside second().",
+      [
+        F("second()", "execution", []),
+        G("execution", [
+          ["firstName", '"Mona"'],
+          ["firstFunction", "ƒ firstFunction", "fn"],
+          Fn("second"),
+        ]),
+      ],
+      { out: ["First Function", "Second Function"] },
+    ),
+    fr(
+      10,
+      "second() returned and was popped. Only the Global context is left.",
+      [
+        G("execution", [
+          ["firstName", '"Mona"'],
+          ["firstFunction", "ƒ firstFunction", "fn"],
+          Fn("second"),
+        ]),
+      ],
+      { out: ["First Function", "Second Function"] },
+    ),
+  ],
+
+  inside: [
+    fr(
+      1,
+      "Global context: its variable environment holds x and test. this is window. There is no outer scope.",
+      [G("execution", [["x", "10"], Fn("test")])],
+    ),
+    fr(
+      6,
+      "test() creates its own context with three parts: its variable environment, this, and a reference to the OUTER environment (where test was written).",
+      [F("test()", "creation", [U("y")]), G("execution", [["x", "10"], Fn("test")])],
+      { chain: ["test()", "Global"] },
+    ),
+    fr(
+      3,
+      "y receives 5 in test's own variable environment.",
+      [F("test()", "execution", [["y", "5"]]), G("execution", [["x", "10"], Fn("test")])],
+      { chain: ["test()", "Global"] },
+    ),
+    fr(
+      4,
+      "x + y: y is found right here. x is not in test(), so JavaScript follows the outer reference into Global and finds it.",
+      [
+        F("test()", "execution", [["y", "5", "hit"]]),
+        G("execution", [["x", "10", "hit"], Fn("test")]),
+      ],
+      { chain: ["test()", "Global"] },
+    ),
+    fr(
+      4,
+      "10 + 5 = 15.",
+      [F("test()", "execution", [["y", "5"]]), G("execution", [["x", "10"], Fn("test")])],
+      { chain: ["test()", "Global"], out: ["15"] },
+    ),
+  ],
+
+  thisLost: [
+    fr(1, "Global context: this is the global object (window).", [
+      G("execution", [["x", "10"], Fn("test")]),
+    ]),
+    fr(
+      5,
+      "A plain call, not called on any object. In sloppy mode the function's this falls back to the global object.",
+      [F("test()", "execution", [], { this: "window" }), G("execution", [["x", "10"], Fn("test")])],
+    ),
+    fr(
+      3,
+      "this.x is window.x, and a top-level var is a property of window: 10.",
+      [
+        F("test()", "execution", [], { this: "window" }),
+        G("execution", [["x", "10", "hit"], Fn("test")]),
+      ],
+      { out: ["10"] },
+    ),
+  ],
+
+  thisLostStrict: [
+    fr(2, "Global context in a classic script: this is window.", [
+      G("execution", [["x", "10"], Fn("test")]),
+    ]),
+    fr(
+      7,
+      "Plain call again, but strict mode removes the fallback: this inside test() is undefined.",
+      [
+        F("test()", "execution", [], { this: "undefined" }),
+        G("execution", [["x", "10"], Fn("test")]),
+      ],
+    ),
+    fr(
+      4,
+      "console.log(this) prints undefined.",
+      [
+        F("test()", "execution", [], { this: "undefined" }),
+        G("execution", [["x", "10"], Fn("test")]),
+      ],
+      { out: ["undefined"] },
+    ),
+    fr(
+      5,
+      "this.x reads a property of undefined: a runtime TypeError.",
+      [
+        F("test()", "execution", [], { this: "undefined" }),
+        G("execution", [["x", "10"], Fn("test")]),
+      ],
+      { out: ["undefined", "TypeError: Cannot read properties of undefined (reading 'x')"] },
     ),
   ],
 
   hoistMix: [
     fr(
       1,
-      "Creation phase: the engine scans the whole file first, like a seating plan made before the guests arrive.",
-      [
-        G(
-          ["city", "undefined", "undef"],
-          ["age", "‹uninitialized›", "tdz"],
-          ["greet", "ƒ greet", "fn"],
-        ),
-      ],
+      "Creation phase scans for declarations: city (var), age (let) and greet (function).",
+      [G("creation", [])],
+      { hot: [4, 5, 6] },
+    ),
+    fr(4, "var city: binding created with undefined.", [G("creation", [U("city")])], { hot: [4] }),
+    fr(
+      5,
+      "let age: binding created but uninitialized (dead zone).",
+      [G("creation", [U("city"), T("age")])],
+      { hot: [5] },
+    ),
+    fr(
+      6,
+      "function greet: stored completely.",
+      [G("creation", [U("city"), T("age"), Fn("greet")])],
+      { hot: [6] },
     ),
     fr(
       1,
-      "var city was seated with undefined, so this logs undefined, not an error.",
-      [
-        G(
-          ["city", "undefined", "undef"],
-          ["age", "‹uninitialized›", "tdz"],
-          ["greet", "ƒ greet", "fn"],
-        ),
-      ],
+      "Creation is over. Everything below is a consequence of this table.",
+      [G("creation", [U("city"), T("age"), Fn("greet")])],
+      { banner: CREATE_DONE },
+    ),
+    fr(
+      1,
+      "console.log(city): the binding exists with undefined, so no error.",
+      [G("execution", [U("city"), T("age"), Fn("greet")])],
       { out: ["undefined"] },
     ),
     fr(
       2,
-      "A function declaration is hoisted completely: calling it early is fine.",
-      [
-        F("greet()"),
-        G(
-          ["city", "undefined", "undef"],
-          ["age", "‹uninitialized›", "tdz"],
-          ["greet", "ƒ greet", "fn"],
-        ),
-      ],
+      "greet(): the function was created in full, so calling it early works.",
+      [F("greet()", "execution", []), G("execution", [U("city"), T("age"), Fn("greet")])],
       { out: ["undefined"] },
     ),
     fr(
       7,
-      "It prints hi, then its context is popped.",
-      [
-        F("greet()"),
-        G(
-          ["city", "undefined", "undef"],
-          ["age", "‹uninitialized›", "tdz"],
-          ["greet", "ƒ greet", "fn"],
-        ),
-      ],
+      "It prints hi and is popped.",
+      [F("greet()", "execution", []), G("execution", [U("city"), T("age"), Fn("greet")])],
       { out: ["undefined", "hi"] },
     ),
     fr(
       3,
-      "age exists, but it is still in its temporal dead zone: touching it throws. Lines 4 and 5 never run.",
-      [
-        G(
-          ["city", "undefined", "undef"],
-          ["age", "‹uninitialized›", "tdz"],
-          ["greet", "ƒ greet", "fn"],
-        ),
-      ],
+      "age is still uninitialized: reading it throws, and the program stops.",
+      [G("execution", [U("city"), T("age"), Fn("greet")])],
       { out: ["undefined", "hi", "ReferenceError: Cannot access 'age' before initialization"] },
     ),
   ],
 
+  hoistVar: [
+    fr(
+      1,
+      "Creation: x is a var, so it gets a binding set to undefined.",
+      [G("creation", [U("x")])],
+      { hot: [2] },
+    ),
+    fr(1, "Creation done.", [G("creation", [U("x")])], { banner: CREATE_DONE }),
+    fr(1, "Reading x early finds undefined: no error.", [G("execution", [U("x")])], {
+      out: ["undefined"],
+    }),
+    fr(2, "Only now does the assignment run.", [G("execution", [["x", "10"]])], {
+      out: ["undefined"],
+    }),
+    fr(3, "x is 10.", [G("execution", [["x", "10"]])], { out: ["undefined", "10"] }),
+  ],
   tdz: [
     fr(
       1,
-      "Creation phase: x is registered, but a let is NOT given undefined. It is parked in the temporal dead zone.",
-      [G(["x", "‹uninitialized›", "tdz"])],
+      "Creation: let x gets a binding but no value. It is in the temporal dead zone.",
+      [G("creation", [T("x")])],
+      { hot: [2] },
     ),
+    fr(1, "Creation done.", [G("creation", [T("x")])], { banner: CREATE_DONE }),
     fr(
       1,
-      "Reading x inside the dead zone throws, and the program stops. Lines 2 and 3 never run.",
-      [G(["x", "‹uninitialized›", "tdz"])],
-      { out: ["ReferenceError: Cannot access 'x' before initialization"] },
-    ),
-  ],
-
-  scope: [
-    fr(
-      15,
-      "first() is called and its context is pushed. The engine remembers where first was written: in the global scope.",
-      [
-        F("first()", ["age", "undefined", "undef"], ["gender", "undefined", "undef"], fnS),
-        G(["myName", '"ali"'], ["first", "ƒ first", "fn"]),
-      ],
-      { chain: ["first()", "Global"] },
-    ),
-    fr(
-      6,
-      "var gender ignores the if block and belongs to first(). The const salary stays inside the block.",
-      [
-        F("first()", ["age", "30"], ["gender", '"male"'], fnS),
-        G(["myName", '"ali"'], ["first", "ƒ first", "fn"]),
-      ],
-      { chain: ["first()", "Global"] },
-    ),
-    fr(
-      13,
-      "second() runs on top. Its chain is second → first → Global, because that is where it was written.",
-      [
-        F("second()", ["job", "undefined", "undef"]),
-        F("first()", ["age", "30"], ["gender", '"male"'], fnS),
-        G(["myName", '"ali"'], ["first", "ƒ first", "fn"]),
-      ],
-      { chain: ["second()", "first()", "Global"] },
-    ),
-    fr(
-      10,
-      "myName is found in Global, age and gender in first(), job right here: lookup walks outwards.",
-      [
-        F("second()", ["job", '"Developer"']),
-        F("first()", ["age", "30"], ["gender", '"male"'], fnS),
-        G(["myName", '"ali"'], ["first", "ƒ first", "fn"]),
-      ],
-      { chain: ["second()", "first()", "Global"], out: ["ali 30 Developer male"] },
-    ),
-    fr(
-      11,
-      "salary is nowhere on the chain (the if block is not a parent of second): ReferenceError.",
-      [
-        F("second()", ["job", '"Developer"']),
-        F("first()", ["age", "30"], ["gender", '"male"'], fnS),
-        G(["myName", '"ali"'], ["first", "ƒ first", "fn"]),
-      ],
+      "Reading it during the dead zone throws. The program stops here.",
+      [G("execution", [T("x")])],
       {
-        chain: ["second()", "first()", "Global"],
-        out: ["ali 30 Developer male", "ReferenceError: salary is not defined"],
+        out: ["ReferenceError: Cannot access 'x' before initialization"],
       },
     ),
   ],
-
-  chain: [
+  tdzConst: [
+    fr(1, "Creation: const x also gets an uninitialized binding.", [G("creation", [T("x")])], {
+      hot: [2],
+    }),
+    fr(1, "Creation done.", [G("creation", [T("x")])], { banner: CREATE_DONE }),
     fr(
-      2,
-      "first() is called from the top level.",
-      [
-        F("first()", ["b", "undefined", "undef"], fnS),
-        G(["a", '"Jonas"'], ["first", "ƒ first", "fn"], ["third", "ƒ third", "fn"]),
-      ],
-      { chain: ["first()", "Global"] },
-    ),
-    fr(
-      5,
-      "first() calls second().",
-      [
-        F("second()", ["c", "undefined", "undef"]),
-        F("first()", ["b", '"Hello!"'], fnS),
-        G(["a", '"Jonas"'], ["first", "ƒ first", "fn"], ["third", "ƒ third", "fn"]),
-      ],
-      { chain: ["second()", "first()", "Global"] },
-    ),
-    fr(
-      8,
-      "second() calls third(). The call stack is now four deep.",
-      [
-        F("third()", ["d", "undefined", "undef"]),
-        F("second()", ["c", '"Hi!"']),
-        F("first()", ["b", '"Hello!"'], fnS),
-        G(["a", '"Jonas"'], ["first", "ƒ first", "fn"], ["third", "ƒ third", "fn"]),
-      ],
-      { chain: ["third()", "Global"] },
-    ),
-    fr(
-      13,
-      "But third was WRITTEN at the top level, so its scope chain is just third → Global. c and b are not on it.",
-      [
-        F("third()", ["d", '"Hey!"']),
-        F("second()", ["c", '"Hi!"']),
-        F("first()", ["b", '"Hello!"'], fnS),
-        G(["a", '"Jonas"'], ["first", "ƒ first", "fn"], ["third", "ƒ third", "fn"]),
-      ],
-      { chain: ["third()", "Global"], out: ["ReferenceError: c is not defined"] },
+      1,
+      "Same behavior as let: the dead zone lasts until the declaration line runs.",
+      [G("execution", [T("x")])],
+      {
+        out: ["ReferenceError: Cannot access 'x' before initialization"],
+      },
     ),
   ],
-
-  closure: [
-    fr(7, "booking() is called: a new context with its own counter.", [
-      F("booking()", ["counter", "0"]),
-      G(["booking", "ƒ booking", "fn"], ["result", "undefined", "undef"]),
+  fnDecl: [
+    fr(2, "Creation: a function declaration is stored completely.", [G("creation", [Fn("test")])], {
+      hot: [2, 3, 4],
+    }),
+    fr(1, "Creation done.", [G("creation", [Fn("test")])], { banner: CREATE_DONE }),
+    fr(1, "test() is called before its line: a context is created for the call.", [
+      F("test()", "execution", []),
+      G("execution", [Fn("test")]),
     ]),
     fr(
       3,
-      "return function () {…}: the function is created inside booking(), so it is born next to counter.",
+      "It works and prints hello.",
+      [F("test()", "execution", []), G("execution", [Fn("test")])],
+      { out: ["hello"] },
+    ),
+  ],
+  fnVar: [
+    fr(
+      2,
+      "Creation: only the var name is hoisted, as undefined. The function expression does not exist yet.",
+      [G("creation", [U("test")])],
+      { hot: [2] },
+    ),
+    fr(1, "Creation done.", [G("creation", [U("test")])], { banner: CREATE_DONE }),
+    fr(1, "test() tries to call undefined: TypeError.", [G("execution", [U("test")])], {
+      out: ["TypeError: test is not a function"],
+    }),
+  ],
+  fnLet: [
+    fr(2, "Creation: let test is uninitialized.", [G("creation", [T("test")])], { hot: [2] }),
+    fr(1, "Creation done.", [G("creation", [T("test")])], { banner: CREATE_DONE }),
+    fr(1, "Even reading the name throws: ReferenceError.", [G("execution", [T("test")])], {
+      out: ["ReferenceError: Cannot access 'test' before initialization"],
+    }),
+  ],
+
+  closure: [
+    fr(7, "booking() is called: its execution context is created and pushed.", [
+      F("booking()", "execution", [U("counter")]),
+      G("execution", [Fn("booking"), U("result")]),
+    ]),
+    fr(2, "counter lives in booking()'s environment.", [
+      F("booking()", "execution", [["counter", "0"]]),
+      G("execution", [Fn("booking"), U("result")]),
+    ]),
+    fr(
+      3,
+      "The inner function is created here. It remembers the environment it was born in.",
       [
-        F("booking()", ["counter", "0"], ["return", "ƒ", "ref"]),
-        G(["booking", "ƒ booking", "fn"], ["result", "undefined", "undef"]),
+        F("booking()", "execution", [["counter", "0"]]),
+        G("execution", [Fn("booking"), U("result")]),
       ],
       {
         heap: [
-          {
-            id: "f",
-            title: "ƒ anonymous",
-            kind: "closure",
-            rows: ["[[Environment]] →", "counter = 0"],
-          },
+          { id: "e", title: "booking() environment", kind: "env", rows: ["counter = 0"] },
+          { id: "f", title: "ƒ inner", kind: "closure", rows: ["[[Environment]] → booking()"] },
         ],
       },
     ),
     fr(
       7,
-      "booking() is popped, yet result holds the function, and the function still holds counter.",
-      [G(["booking", "ƒ booking", "fn"], ["result", "→ ƒ", "ref"])],
+      "booking() has finished and its context is popped. But its environment is NOT deleted: the inner function still points to it.",
+      [G("execution", [Fn("booking"), ["result", "→ ƒ inner", "ref"]])],
       {
         heap: [
-          {
-            id: "f",
-            title: "ƒ anonymous",
-            kind: "closure",
-            rows: ["[[Environment]] →", "counter = 0"],
-          },
+          { id: "e", title: "booking() environment", kind: "env", rows: ["counter = 0"] },
+          { id: "f", title: "ƒ inner", kind: "closure", rows: ["[[Environment]] → booking()"] },
         ],
       },
     ),
     fr(
-      4,
-      "result() runs. counter is not in its own context, so it follows its backpack: logs 0, then counter becomes 1.",
-      [F("result()"), G(["booking", "ƒ booking", "fn"], ["result", "→ ƒ", "ref"])],
+      8,
+      "result() creates a new context. counter is not in it, so the scope chain continues into the remembered environment.",
+      [
+        F("result()", "execution", [], { outer: "→ booking() env" }),
+        G("execution", [Fn("booking"), ["result", "→ ƒ inner", "ref"]]),
+      ],
       {
         heap: [
-          {
-            id: "f",
-            title: "ƒ anonymous",
-            kind: "closure",
-            rows: ["[[Environment]] →", "counter = 1"],
-          },
+          { id: "e", title: "booking() environment", kind: "env", rows: ["counter = 0"], hl: true },
+          { id: "f", title: "ƒ inner", kind: "closure", rows: ["[[Environment]] → booking()"] },
         ],
-        out: ["0"],
-        chain: ["result()", "closure: counter", "Global"],
+        chain: ["result()", "booking() env", "Global"],
       },
     ),
     fr(
       4,
-      "Second call: the same counter is used, so it logs 1.",
-      [F("result()"), G(["booking", "ƒ booking", "fn"], ["result", "→ ƒ", "ref"])],
+      "++counter updates the remembered variable and logs 1.",
+      [
+        F("result()", "execution", [], { outer: "→ booking() env" }),
+        G("execution", [Fn("booking"), ["result", "→ ƒ inner", "ref"]]),
+      ],
       {
         heap: [
-          {
-            id: "f",
-            title: "ƒ anonymous",
-            kind: "closure",
-            rows: ["[[Environment]] →", "counter = 2"],
-          },
+          { id: "e", title: "booking() environment", kind: "env", rows: ["counter = 1"], hl: true },
+          { id: "f", title: "ƒ inner", kind: "closure", rows: ["[[Environment]] → booking()"] },
         ],
-        out: ["0", "1"],
-        chain: ["result()", "closure: counter", "Global"],
+        chain: ["result()", "booking() env", "Global"],
+        out: ["1"],
       },
     ),
     fr(
       4,
-      "Third call logs 2. The variable outlived the context that created it: that is a closure.",
-      [F("result()"), G(["booking", "ƒ booking", "fn"], ["result", "→ ƒ", "ref"])],
+      "Second call: the same environment, so the count continues.",
+      [
+        F("result()", "execution", [], { outer: "→ booking() env" }),
+        G("execution", [Fn("booking"), ["result", "→ ƒ inner", "ref"]]),
+      ],
       {
         heap: [
-          {
-            id: "f",
-            title: "ƒ anonymous",
-            kind: "closure",
-            rows: ["[[Environment]] →", "counter = 3"],
-          },
+          { id: "e", title: "booking() environment", kind: "env", rows: ["counter = 2"], hl: true },
+          { id: "f", title: "ƒ inner", kind: "closure", rows: ["[[Environment]] → booking()"] },
         ],
-        out: ["0", "1", "2"],
-        chain: ["result()", "closure: counter", "Global"],
+        chain: ["result()", "booking() env", "Global"],
+        out: ["1", "2"],
+      },
+    ),
+    fr(
+      4,
+      "Third call. The variable outlived the function that created it: that is a closure.",
+      [
+        F("result()", "execution", [], { outer: "→ booking() env" }),
+        G("execution", [Fn("booking"), ["result", "→ ƒ inner", "ref"]]),
+      ],
+      {
+        heap: [
+          { id: "e", title: "booking() environment", kind: "env", rows: ["counter = 3"], hl: true },
+          { id: "f", title: "ƒ inner", kind: "closure", rows: ["[[Environment]] → booking()"] },
+        ],
+        chain: ["result()", "booking() env", "Global"],
+        out: ["1", "2", "3"],
       },
     ),
   ],
@@ -744,261 +1105,152 @@ export const W: Record<string, MFrame[]> = {
   closureTwo: [
     fr(
       7,
-      "a = booking(): first closure with its own counter.",
-      [G(["a", "→ ƒ#1", "ref"], ["b", "undefined", "undef"])],
-      { heap: [{ id: "f1", title: "ƒ #1", kind: "closure", rows: ["counter = 0"] }] },
+      "a = booking(): one call, one environment, one inner function bound to it.",
+      [G("execution", [Fn("booking"), ["a", "→ ƒ#1", "ref"], U("b")])],
+      {
+        heap: [
+          { id: "e1", title: "env #1", kind: "env", rows: ["counter = 0"] },
+          { id: "f1", title: "ƒ #1", kind: "closure", rows: ["[[Environment]] → env #1"] },
+        ],
+      },
     ),
     fr(
       8,
-      "b = booking(): a second call makes a second counter.",
-      [G(["a", "→ ƒ#1", "ref"], ["b", "→ ƒ#2", "ref"])],
+      "b = booking(): a NEW call creates a NEW environment and a new function. Nothing is shared.",
+      [G("execution", [Fn("booking"), ["a", "→ ƒ#1", "ref"], ["b", "→ ƒ#2", "ref"]])],
       {
         heap: [
-          { id: "f1", title: "ƒ #1", kind: "closure", rows: ["counter = 0"] },
-          { id: "f2", title: "ƒ #2", kind: "closure", rows: ["counter = 0"] },
+          { id: "e1", title: "env #1", kind: "env", rows: ["counter = 0"] },
+          { id: "f1", title: "ƒ #1", kind: "closure", rows: ["[[Environment]] → env #1"] },
+          { id: "e2", title: "env #2", kind: "env", rows: ["counter = 0"] },
+          { id: "f2", title: "ƒ #2", kind: "closure", rows: ["[[Environment]] → env #2"] },
         ],
       },
     ),
     fr(
       9,
-      "a() logs 0 and bumps only its own counter.",
-      [G(["a", "→ ƒ#1", "ref"], ["b", "→ ƒ#2", "ref"])],
+      "a() uses env #1 only: logs 1.",
+      [G("execution", [Fn("booking"), ["a", "→ ƒ#1", "ref"], ["b", "→ ƒ#2", "ref"]])],
       {
         heap: [
-          { id: "f1", title: "ƒ #1", kind: "closure", rows: ["counter = 1"] },
-          { id: "f2", title: "ƒ #2", kind: "closure", rows: ["counter = 0"] },
+          { id: "e1", title: "env #1", kind: "env", rows: ["counter = 1"], hl: true },
+          { id: "f1", title: "ƒ #1", kind: "closure", rows: ["[[Environment]] → env #1"] },
+          { id: "e2", title: "env #2", kind: "env", rows: ["counter = 0"] },
+          { id: "f2", title: "ƒ #2", kind: "closure", rows: ["[[Environment]] → env #2"] },
         ],
-        out: ["0"],
+        out: ["1"],
       },
     ),
-    fr(10, "a() again: 1.", [G(["a", "→ ƒ#1", "ref"], ["b", "→ ƒ#2", "ref"])], {
-      heap: [
-        { id: "f1", title: "ƒ #1", kind: "closure", rows: ["counter = 2"] },
-        { id: "f2", title: "ƒ #2", kind: "closure", rows: ["counter = 0"] },
-      ],
-      out: ["0", "1"],
-    }),
+    fr(
+      10,
+      "a() again: 2.",
+      [G("execution", [Fn("booking"), ["a", "→ ƒ#1", "ref"], ["b", "→ ƒ#2", "ref"]])],
+      {
+        heap: [
+          { id: "e1", title: "env #1", kind: "env", rows: ["counter = 2"], hl: true },
+          { id: "f1", title: "ƒ #1", kind: "closure", rows: ["[[Environment]] → env #1"] },
+          { id: "e2", title: "env #2", kind: "env", rows: ["counter = 0"] },
+          { id: "f2", title: "ƒ #2", kind: "closure", rows: ["[[Environment]] → env #2"] },
+        ],
+        out: ["1", "2"],
+      },
+    ),
     fr(
       11,
-      "b() starts from its own 0. Each closure carries a private backpack.",
-      [G(["a", "→ ƒ#1", "ref"], ["b", "→ ƒ#2", "ref"])],
+      "b() starts from its own env #2: logs 1.",
+      [G("execution", [Fn("booking"), ["a", "→ ƒ#1", "ref"], ["b", "→ ƒ#2", "ref"]])],
       {
         heap: [
-          { id: "f1", title: "ƒ #1", kind: "closure", rows: ["counter = 2"] },
-          { id: "f2", title: "ƒ #2", kind: "closure", rows: ["counter = 1"] },
+          { id: "e1", title: "env #1", kind: "env", rows: ["counter = 2"] },
+          { id: "f1", title: "ƒ #1", kind: "closure", rows: ["[[Environment]] → env #1"] },
+          { id: "e2", title: "env #2", kind: "env", rows: ["counter = 1"], hl: true },
+          { id: "f2", title: "ƒ #2", kind: "closure", rows: ["[[Environment]] → env #2"] },
         ],
-        out: ["0", "1", "0"],
+        out: ["1", "2", "1"],
       },
     ),
   ],
 
-  refs: [
-    fr(
-      1,
-      "An object literal is allocated in the heap. me holds only its address.",
-      [G(["me", "→ #1", "ref"], ["friend", "undefined", "undef"])],
-      { heap: [{ id: "1", title: "#1", kind: "obj", rows: ['name: "Jonas"', "age: 46"] }] },
-    ),
-    fr(
-      2,
-      "friend = me copies the address, not the object: two names, one object.",
-      [G(["me", "→ #1", "ref"], ["friend", "→ #1", "ref"])],
-      { heap: [{ id: "1", title: "#1", kind: "obj", rows: ['name: "Jonas"', "age: 46"] }] },
-    ),
+  closureBank: [
+    fr(8, "createAccount() runs: balance is created in its environment.", [
+      F("createAccount()", "execution", [["balance", "100"]]),
+      G("execution", [Fn("createAccount"), U("mine")]),
+    ]),
     fr(
       3,
-      "friend.age = 47 follows the address and changes the one shared object.",
-      [G(["me", "→ #1", "ref"], ["friend", "→ #1", "ref"])],
-      { heap: [{ id: "1", title: "#1", kind: "obj", rows: ['name: "Jonas"', "age: 47"] }] },
-    ),
-    fr(4, "So me.age is 47 too.", [G(["me", "→ #1", "ref"], ["friend", "→ #1", "ref"])], {
-      heap: [{ id: "1", title: "#1", kind: "obj", rows: ['name: "Jonas"', "age: 47"] }],
-      out: ["47"],
-    }),
-  ],
-
-  primitives: [
-    fr(1, "A primitive lives right in the stack slot of its variable.", [
-      G(["a", "5"], ["b", "undefined", "undef"]),
-    ]),
-    fr(2, "b = a copies the VALUE 5 into a new slot.", [G(["a", "5"], ["b", "5"])]),
-    fr(3, "Changing b changes only b.", [G(["a", "5"], ["b", "9"])]),
-    fr(4, "a is untouched: 5 9.", [G(["a", "5"], ["b", "9"])], { out: ["5 9"] }),
-  ],
-
-  lifecycle: [
-    fr(6, "convert() is called: a new context is pushed.", [
-      F("convert()", ["temp", "undefined", "undef"]),
-      G(["convert", "ƒ convert", "fn"]),
-    ]),
-    fr(2, "1 · Allocate: the engine reserves memory for 23.7 and temp points to it.", [
-      F("convert()", ["temp", "23.7"]),
-      G(["convert", "ƒ convert", "fn"]),
-    ]),
-    fr(3, "2 · Use: the value is read and written: 23.7 + 5.", [
-      F("convert()", ["temp", "28.7"]),
-      G(["convert", "ƒ convert", "fn"]),
-    ]),
-    fr(4, "The result is rounded and returned.", [
-      F("convert()", ["temp", "28.7"], ["return", "29", "ref"]),
-      G(["convert", "ƒ convert", "fn"]),
-    ]),
-    fr(
-      6,
-      "3 · Release: the context pops, its variable environment is simply deleted. The memory can be reused.",
-      [G(["convert", "ƒ convert", "fn"])],
-      { out: ["29"] },
-    ),
-  ],
-};
-
-/* ───────── the runtime board: engine + Web APIs + queue + event loop ───────── */
-
-export interface RFrame {
-  line: number;
-  note: string;
-  stack: string[];
-  webapis: string[];
-  queue: string[];
-  out: string[];
-  lit: ("stack" | "webapis" | "queue" | "loop")[];
-}
-
-export const RUNTIME: RFrame[] = [
-  {
-    line: 1,
-    note: "The engine runs the top-level code on the call stack, one thing at a time.",
-    stack: ['log("start")'],
-    webapis: [],
-    queue: [],
-    out: ["start"],
-    lit: ["stack"],
-  },
-  {
-    line: 2,
-    note: "setTimeout is not part of the engine: the browser's Web API starts the 2 second timer and keeps the callback.",
-    stack: ["setTimeout()"],
-    webapis: ["⏱ timer 2s → timerCb"],
-    queue: [],
-    out: ["start"],
-    lit: ["stack", "webapis"],
-  },
-  {
-    line: 5,
-    note: "addEventListener also hands work to the browser. The stack is free again right away.",
-    stack: ["addEventListener()"],
-    webapis: ["⏱ timer 2s → timerCb", "👆 click on #btn → clickCb"],
-    queue: [],
-    out: ["start"],
-    lit: ["stack", "webapis"],
-  },
-  {
-    line: 8,
-    note: "The rest of the script keeps running while the browser waits: end is printed before the timer.",
-    stack: ['log("end")'],
-    webapis: ["⏱ timer 2s → timerCb", "👆 click on #btn → clickCb"],
-    queue: [],
-    out: ["start", "end"],
-    lit: ["stack"],
-  },
-  {
-    line: 3,
-    note: "Two seconds later the timer finishes: its callback waits in the callback queue.",
-    stack: [],
-    webapis: ["👆 click on #btn → clickCb"],
-    queue: ["timerCb"],
-    out: ["start", "end"],
-    lit: ["webapis", "queue"],
-  },
-  {
-    line: 3,
-    note: "The event loop checks: is the stack empty? Yes, so it moves the callback onto the stack.",
-    stack: ["timerCb()"],
-    webapis: ["👆 click on #btn → clickCb"],
-    queue: [],
-    out: ["start", "end", "timer"],
-    lit: ["loop", "stack"],
-  },
-  {
-    line: 6,
-    note: "The user clicks: clickCb joins the queue and waits for the same empty stack.",
-    stack: [],
-    webapis: ["👆 click on #btn → clickCb"],
-    queue: ["clickCb"],
-    out: ["start", "end", "timer"],
-    lit: ["webapis", "queue"],
-  },
-  {
-    line: 6,
-    note: "The event loop moves it to the stack and it runs.",
-    stack: ["clickCb()"],
-    webapis: ["👆 click on #btn → clickCb"],
-    queue: [],
-    out: ["start", "end", "timer", "click"],
-    lit: ["loop", "stack"],
-  },
-];
-
-/* ───────── scope rings ───────── */
-
-export interface ScopeNode {
-  id: string;
-  title: string;
-  vars: string[];
-  children?: ScopeNode[];
-}
-export const SCOPE_TREE: ScopeNode = {
-  id: "global",
-  title: "Global scope",
-  vars: ["myName", "first"],
-  children: [
-    {
-      id: "first",
-      title: "first() scope",
-      vars: ["age", "gender", "second"],
-      children: [
-        { id: "if", title: "if block", vars: ["salary"] },
-        { id: "second", title: "second() scope", vars: ["job"] },
+      "The inner function deposit is created and remembers this environment.",
+      [
+        F("createAccount()", "execution", [["balance", "100"]]),
+        G("execution", [Fn("createAccount"), U("mine")]),
       ],
-    },
+      {
+        heap: [
+          { id: "e", title: "createAccount() env", kind: "env", rows: ["balance = 100"] },
+          { id: "f", title: "ƒ deposit", kind: "closure", rows: ["[[Environment]] → env"] },
+        ],
+      },
+    ),
+    fr(
+      8,
+      "createAccount() is popped. mine holds deposit, and deposit keeps balance alive.",
+      [G("execution", [Fn("createAccount"), ["mine", "→ ƒ deposit", "ref"]])],
+      {
+        heap: [
+          { id: "e", title: "createAccount() env", kind: "env", rows: ["balance = 100"] },
+          { id: "f", title: "ƒ deposit", kind: "closure", rows: ["[[Environment]] → env"] },
+        ],
+      },
+    ),
+    fr(
+      4,
+      "mine(50): balance is not local, so it is read from the remembered environment and updated.",
+      [
+        F("deposit()", "execution", [["n", "50"]], { outer: "→ createAccount() env" }),
+        G("execution", [Fn("createAccount"), ["mine", "→ ƒ deposit", "ref"]]),
+      ],
+      {
+        heap: [
+          { id: "e", title: "createAccount() env", kind: "env", rows: ["balance = 150"], hl: true },
+          { id: "f", title: "ƒ deposit", kind: "closure", rows: ["[[Environment]] → env"] },
+        ],
+        chain: ["deposit()", "createAccount() env", "Global"],
+      },
+    ),
+    fr(
+      9,
+      "The returned 150 is logged.",
+      [G("execution", [Fn("createAccount"), ["mine", "→ ƒ deposit", "ref"]])],
+      {
+        heap: [
+          { id: "e", title: "createAccount() env", kind: "env", rows: ["balance = 150"] },
+          { id: "f", title: "ƒ deposit", kind: "closure", rows: ["[[Environment]] → env"] },
+        ],
+        out: ["150"],
+      },
+    ),
+    fr(
+      10,
+      "mine(25) continues from 150: 175.",
+      [G("execution", [Fn("createAccount"), ["mine", "→ ƒ deposit", "ref"]])],
+      {
+        heap: [
+          { id: "e", title: "createAccount() env", kind: "env", rows: ["balance = 175"], hl: true },
+          { id: "f", title: "ƒ deposit", kind: "closure", rows: ["[[Environment]] → env"] },
+        ],
+        out: ["150", "175"],
+      },
+    ),
+    fr(
+      11,
+      "From the outside there is no balance: it is reachable only through deposit. A closure gives private state.",
+      [G("execution", [Fn("createAccount"), ["mine", "→ ƒ deposit", "ref"]])],
+      {
+        heap: [
+          { id: "e", title: "createAccount() env", kind: "env", rows: ["balance = 175"] },
+          { id: "f", title: "ƒ deposit", kind: "closure", rows: ["[[Environment]] → env"] },
+        ],
+        out: ["150", "175", "ReferenceError: balance is not defined"],
+      },
+    ),
   ],
 };
-export interface Lookup {
-  name: string;
-  /** Scope ids, inner to outer, that the engine searches. */
-  path: string[];
-  found: string | null;
-  why: string;
-}
-export const LOOKUPS: Lookup[] = [
-  {
-    name: "job",
-    path: ["second"],
-    found: "second",
-    why: "Found immediately in the current scope.",
-  },
-  {
-    name: "age",
-    path: ["second", "first"],
-    found: "first",
-    why: "Not in second(), so look one level out: found in first().",
-  },
-  {
-    name: "myName",
-    path: ["second", "first", "global"],
-    found: "global",
-    why: "Two levels out: a global variable is visible everywhere.",
-  },
-  {
-    name: "gender",
-    path: ["second", "first"],
-    found: "first",
-    why: "var ignores the if block, so gender really lives in first().",
-  },
-  {
-    name: "salary",
-    path: ["second", "first", "global"],
-    found: null,
-    why: "salary sits in the if block, which is a sibling of second(), not a parent. Nothing on the chain has it: ReferenceError.",
-  },
-];
