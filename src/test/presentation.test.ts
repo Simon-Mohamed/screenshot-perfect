@@ -38,3 +38,12 @@ describe('Independent daily decks', () => {
     expect(validateDeckSearch({ print: 'false' })).toEqual({});
   });
 });
+
+describe('course sequence', () => {
+  it('shows DOM & BOM as Day 4 and the JavaScript Engine as Day 5', () => {
+    expect(day5Deck.displayDay).toBe(4);
+    expect(day5Deck.slides[0]?.id).toBe('day-5-welcome');
+    expect(day4Deck.displayDay).toBe(5);
+    expect(day4Deck.slides[0]?.id).toBe('day-4-welcome');
+  });
+});

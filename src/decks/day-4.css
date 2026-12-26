@@ -1612,3 +1612,67 @@
 .d4-take .d1-code-sm .d1-code-lines {
   font-size: 19px;
 }
+
+/* quiz: answered buttons stay readable; only the untouched wrong options step back */
+.d4-quizwrap .d1-choice:disabled {
+  opacity: 1;
+}
+.d4-quizwrap .d1-choice:disabled:not(.is-good):not(.is-bad):not(.is-on) {
+  opacity: 0.6;
+  border-color: color-mix(in oklab, var(--ink) 45%, transparent);
+}
+.d4-quizwrap .d1-choice.is-bad {
+  border-style: dashed;
+}
+
+.d4-snaps {
+  display: flex;
+  gap: 18px;
+  align-items: flex-end;
+}
+.d4-snaps figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.d4-snaps .d4-minis {
+  width: 190px;
+  min-height: 92px;
+  justify-content: flex-start;
+}
+.d4-snaps figcaption {
+  font: 600 17px var(--font-sans);
+  color: var(--muted-foreground);
+  max-width: 190px;
+}
+
+.d4-machine.no-heap .d4-sidecol {
+  flex: 0 0 300px;
+  min-width: 300px;
+}
+.d4-machine .d4-ec li,
+.d4-machine .d4-ec span,
+.d4-machine .d4-ec b {
+  overflow-wrap: anywhere;
+}
+.d4-var {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.d4-var b {
+  margin-left: auto;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.d4-take .d1-term-body {
+  font-size: 19px;
+  line-height: 1.35;
+  padding: 8px 12px;
+}
+.d4-take .d1-term-line {
+  gap: 6px;
+}
+.d4-take .d1-term-head {
+  padding: 6px 12px;
+}
