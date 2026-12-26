@@ -1739,3 +1739,77 @@
 .d4-ec:not(.is-top):not(.ph-creation) {
   opacity: 0.78;
 }
+
+/* ───── Task 3: readability floors (effective design px, independent of each visual's zoom) ───── */
+.d4-cap {
+  font-size: 28px;
+  line-height: 1.35;
+}
+.d4-machine .d1-code,
+.d4-machine.is-compact .d1-code {
+  --d1-lh: calc(var(--cs, 22px) * 1.45 / var(--mz, 1));
+}
+.d4-machine .d1-code-sm .d1-code-lines,
+.d4-machine.is-compact .d1-code-sm .d1-code-lines,
+.d4-compactcode .d1-code-sm .d1-code-lines {
+  font-size: calc(var(--cs, 22px) / var(--mz, 1));
+}
+.d4-machine .d1-ln-no,
+.d4-machine .d4-colhead,
+.d4-machine .d4-colhead small,
+.d4-machine .d1-term-head,
+.d4-machine .d4-ec-meta,
+.d4-machine .d4-ec-meta *,
+.d4-machine .d4-phases span,
+.d4-machine .d4-obj-row,
+.d4-machine .d4-link,
+.d4-dg .d4-n-sub,
+.d4-dg small {
+  font-size: calc(20px / var(--mz, 1));
+}
+.d4-machine .d4-var {
+  font-size: calc(21px / var(--mz, 1));
+}
+.d4-machine .d4-ec-head {
+  font-size: calc(22px / var(--mz, 1));
+}
+.d4-dg .d4-n-head span {
+  font-size: calc(17px / var(--mz, 1));
+  letter-spacing: 0.04em;
+}
+.d4-dg .d4-n-items em {
+  font-size: calc(20px / var(--mz, 1));
+}
+.d4-dg .d4-chip2 {
+  font-size: calc(20px / var(--mz, 1));
+}
+.d4-dg .d4-n-head b {
+  font-size: calc(23px / var(--mz, 1));
+}
+.d4-dg .d4-n-code {
+  font-size: calc(20px / var(--mz, 1)) !important;
+}
+.d4-dg .d4-edge text {
+  font-size: calc(19px / var(--mz, 1));
+}
+
+.d4-machine .d4-ec-head {
+  gap: 8px;
+  white-space: nowrap;
+}
+.d4-machine .d4-ec-head i {
+  font-size: calc(17px / var(--mz, 1));
+  letter-spacing: 0.04em;
+}
+
+.d4-sb small,
+.d4-sv small,
+.d4-sb .d1-cap,
+.d4-machine small {
+  font-size: calc(18px / var(--mz, 1));
+}
+.d4-machine .k-cur,
+.d4-machine .k-acc,
+.d4-machine .k-dim {
+  font-size: calc(18px / var(--mz, 1));
+}

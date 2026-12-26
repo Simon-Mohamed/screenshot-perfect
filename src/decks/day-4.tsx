@@ -318,7 +318,7 @@ export const day4Deck: Deck = {
     part(
       "02",
       "day-4-part-pipeline",
-      "What happens to our code once it enters the engine?",
+      "What happens to our code inside the engine?",
       "From the moment it arrives until it runs.",
     ),
     lesson(
@@ -538,7 +538,7 @@ export const day4Deck: Deck = {
     part(
       "08",
       "day-4-part-hoist",
-      "Why can some things be used before they are declared?",
+      "Why can names be used before their line?",
       "It is not magic: it is the creation phase.",
     ),
     lesson(
@@ -576,12 +576,7 @@ export const day4Deck: Deck = {
     check("day-4-check-hoist", "Part 08 · Check", "hoist"),
 
     /* ── Part 09 · closures ── */
-    part(
-      "09",
-      "day-4-part-closure",
-      "How can a function remember a variable after its outer function has finished?",
-      "Closures.",
-    ),
+    part("09", "day-4-part-closure", "How does a function remember its variables?", "Closures."),
     lesson(
       "day-4-closure",
       "Closures",

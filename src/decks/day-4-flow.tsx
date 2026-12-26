@@ -89,7 +89,7 @@ export function BrowserEngines() {
           <code>Hello</code>
         </div>
       </div>
-      <p className="d1-note">
+      <p className="d1-note d4-cap">
         The same JavaScript runs everywhere because every browser ships an engine that understands
         it. Different browser, possibly a different engine: Edge uses Chrome's V8 because it is
         built on Chromium.
@@ -207,7 +207,7 @@ export function PipelineFlow() {
   return (
     <div className="d2-col" style={{ gap: 14 }}>
       <Diagram w={1260} h={310} zoom={1.33} nodes={nodes} edges={edges} />
-      <p className="d1-note" key={i}>
+      <p className="d1-note d4-cap" key={i}>
         {stage ? (
           <>
             <b>{stage.t}.</b> {stage.note}
@@ -293,7 +293,7 @@ export function AstBuilder() {
           <Diagram w={730} h={380} zoom={1.2} nodes={nodes} edges={edges} />
         </div>
       </div>
-      <p className="d1-note" key={i}>
+      <p className="d1-note d4-cap" key={i}>
         {AST_STEPS[i]}
       </p>
       <StepBar index={i} last={AST_STEPS.length - 1} onIndex={setI} autoMs={3000} />
@@ -484,7 +484,7 @@ export function ErrorTimeline() {
           </div>
         </div>
       </Z>
-      <p className="d1-note" key={`${kind}${i}`}>
+      <p className="d1-note d4-cap" key={`${kind}${i}`}>
         {s.note}
       </p>
       <StepBar index={i} last={t.steps.length - 1} onIndex={setI} autoMs={3200} />
@@ -732,7 +732,7 @@ export function CompileViz() {
     },
   ];
   return (
-    <div className="d2-col" style={{ gap: 12 }}>
+    <div className="d2-col" style={{ gap: 12, paddingTop: 14 }}>
       <Seg
         label="how code runs"
         value={way}
@@ -743,7 +743,7 @@ export function CompileViz() {
         options={(Object.keys(WAYS) as Way[]).map((x) => ({ id: x, label: WAYS[x].label }))}
       />
       <Diagram w={1260} h={310} zoom={1.33} nodes={nodes} edges={edges} />
-      <p className="d1-note" key={`${way}${i}`}>
+      <p className="d1-note d4-cap" key={`${way}${i}`}>
         {f.note}
       </p>
       <StepBar index={i} last={w.frames.length - 1} onIndex={setI} autoMs={3600} />
@@ -849,7 +849,7 @@ export function ExecDemo() {
           </div>
         </div>
       </Z>
-      <p className="d1-note" key={i}>
+      <p className="d1-note d4-cap" key={i}>
         {s.note}
         {i === EXEC_STEPS.length - 1 &&
           " But where do a and b live while this runs? Inside an execution context: next."}
@@ -995,7 +995,7 @@ export function EngineMap() {
   return (
     <div className="d2-col" style={{ gap: 12 }}>
       <Diagram w={1260} h={400} zoom={1.25} nodes={nodes} edges={edges} />
-      <p className="d1-note" key={i}>
+      <p className="d1-note d4-cap" key={i}>
         {ENGINE_STEPS[i]?.note}
       </p>
       <StepBar index={i} last={ENGINE_STEPS.length - 1} onIndex={setI} autoMs={3600} />
@@ -1101,7 +1101,7 @@ export function WhereRuns() {
   return (
     <div className="d2-col" style={{ gap: 12 }}>
       <Diagram w={1260} h={330} zoom={1.3} nodes={nodes} edges={edges} />
-      <p className="d1-note" key={i}>
+      <p className="d1-note d4-cap" key={i}>
         {WHERE[i]}
       </p>
       <StepBar index={i} last={WHERE.length - 1} onIndex={setI} autoMs={3600} />
@@ -1115,7 +1115,7 @@ export function TwoKinds() {
   const [k, setK] = useState<"g" | "f">("g");
   const code = (S["ec2"] as { code: string }).code;
   return (
-    <div className="d2-col" style={{ gap: 14 }}>
+    <div className="d2-col" style={{ gap: 14, paddingTop: 14 }}>
       <Seg
         label="kind"
         value={k}
@@ -1319,7 +1319,7 @@ export const RUNTIME: RFrame[] = [
   },
   {
     line: 7,
-    note: "Everything unwinds in reverse order: log(), second(), then onClick() are popped. The stack is empty; the listener stays registered for the next click.",
+    note: "Everything unwinds in reverse: log(), second(), onClick() are popped. The listener stays registered.",
     stack: [],
     web: ["click → onClick()"],
     queue: [],
@@ -1438,8 +1438,8 @@ export function RuntimeBoard() {
   const { lines } = splitOut(f.out);
   return (
     <div className="d2-col" style={{ gap: 10 }}>
-      <div className="d4-machine">
-        <div style={{ width: 560, flex: "none", gap: 10 }} className="d2-col">
+      <div className="d4-machine" style={{ ["--cs" as string]: "20px" }}>
+        <div style={{ width: 640, flex: "none", gap: 10 }} className="d2-col">
           <div className="d4-compactcode">
             <CodeView
               code={(S["runtimeAsync"] as { code: string }).code}
@@ -1449,9 +1449,9 @@ export function RuntimeBoard() {
           </div>
           <Terminal lines={lines} />
         </div>
-        <Diagram w={810} h={400} zoom={1.2} nodes={nodes} edges={edges} />
+        <Diagram w={810} h={400} zoom={1.1} nodes={nodes} edges={edges} />
       </div>
-      <p className="d1-note" key={i}>
+      <p className="d1-note d4-cap" key={i}>
         {f.note}
       </p>
       <StepBar index={i} last={RUNTIME.length - 1} onIndex={setI} autoMs={4000} />
