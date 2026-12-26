@@ -1676,3 +1676,66 @@
 .d4-take .d1-term-head {
   padding: 6px 12px;
 }
+
+/* execution storytelling: line → runtime action, leaving frames, calmer non-active contexts */
+.d4-action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 3px solid var(--ink);
+  background: var(--card);
+  font: 600 19px/1.2 var(--font-mono);
+  animation: d1-pop 0.35s both;
+}
+.d4-action span {
+  color: var(--muted-foreground);
+}
+.d4-action i {
+  font-style: normal;
+  color: var(--primary);
+}
+.d4-action b {
+  font-weight: 700;
+}
+.d4-action.is-push {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.d4-action.is-pop {
+  border-style: dashed;
+}
+.d4-action.is-phase {
+  border-color: oklch(0.5 0.14 250);
+  background: oklch(0.95 0.04 250);
+}
+.d4-leaving {
+  animation: d4-leave 0.9s ease forwards;
+  pointer-events: none;
+}
+@keyframes d4-leave {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 220px;
+  }
+  60% {
+    opacity: 0.35;
+    transform: translateY(-26px);
+    max-height: 220px;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-40px);
+    max-height: 0;
+  }
+}
+.d4-leaving .d4-ec {
+  animation: none;
+  border-style: dashed;
+}
+.d4-ec:not(.is-top):not(.ph-creation) {
+  opacity: 0.78;
+}

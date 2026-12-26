@@ -174,7 +174,7 @@ export function PipelineFlow() {
       lit: i === k + 1,
       dim: i !== 0 && i !== k + 1 && i < k + 1,
       items: i === k + 1 ? [{ text: p.packet, tone: p.tone, key: p.id }] : [],
-      empty: i > k + 1 ? "done ✓" : "waiting",
+      empty: i > k + 1 ? `✓ ${p.packet}` : "waiting",
     })),
     {
       id: "err",
