@@ -1,0 +1,187 @@
+/* Shared diagram kit for Day 4: same palette as the Day 3 prototype diagrams. */
+.tone-red {
+  --c: var(--primary);
+  --cs: oklch(0.95 0.04 25);
+}
+.tone-green {
+  --c: hsl(150 50% 32%);
+  --cs: hsl(150 50% 94%);
+}
+.tone-blue {
+  --c: hsl(215 70% 42%);
+  --cs: hsl(215 80% 95%);
+}
+.tone-amber {
+  --c: hsl(38 90% 42%);
+  --cs: hsl(45 100% 93%);
+}
+.tone-grey {
+  --c: #555;
+  --cs: #eee;
+}
+.tone-ink {
+  --c: var(--ink);
+  --cs: #fff;
+}
+.d4-dg {
+  position: relative;
+  max-width: 100%;
+}
+.d4-dg-svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+}
+.d4-frame {
+  position: absolute;
+  border: 4px dashed var(--c);
+  border-radius: 22px;
+  background: color-mix(in oklab, var(--cs) 55%, transparent);
+  transition: box-shadow 0.4s;
+}
+.d4-frame span {
+  position: absolute;
+  top: 8px;
+  left: 16px;
+  font: 700 16px var(--font-mono);
+  letter-spacing: 0.16em;
+  color: var(--c);
+}
+.d4-frame.is-lit {
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--c) 28%, transparent);
+}
+.d4-n {
+  position: absolute;
+  z-index: 1;
+  border: 4px solid var(--c);
+  border-radius: 16px;
+  background: var(--cs);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition:
+    opacity 0.4s,
+    box-shadow 0.4s;
+  animation: d1-pop 0.4s both;
+}
+.d4-n.is-lit {
+  box-shadow: 0 0 0 7px hsl(48 100% 60% / 0.7);
+}
+.d4-n.is-dim {
+  opacity: 0.4;
+  filter: grayscale(0.6);
+}
+.d4-n-head {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 12px;
+  background: var(--c);
+  color: #fff;
+  line-height: 1.15;
+}
+.d4-n-head b {
+  font: 800 21px var(--font-mono);
+  font-variant-ligatures: none;
+}
+.d4-n-head span {
+  font: 600 13px var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.d4-n-items {
+  flex: 1;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: flex-start;
+  min-height: 0;
+  overflow: hidden;
+}
+.d4-n-items.is-stack {
+  flex-direction: column-reverse;
+  justify-content: flex-start;
+}
+.d4-n-items em {
+  color: var(--muted-foreground);
+  font: 500 18px var(--font-sans);
+}
+.d4-chip2 {
+  border-radius: 10px;
+  padding: 3px 10px;
+  background: var(--c);
+  color: #fff;
+  font: 700 17px var(--font-mono);
+  animation: d1-pop 0.4s both;
+  white-space: nowrap;
+}
+.d4-edge path {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 4;
+  opacity: 0.55;
+  transition: opacity 0.3s;
+}
+.d4-edge circle {
+  fill: var(--c);
+  opacity: 0.55;
+}
+.d4-edge text {
+  font: 700 15px var(--font-mono);
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 5px;
+  fill: var(--c);
+}
+.d4-edge.is-lit path {
+  opacity: 1;
+  stroke-width: 6;
+  animation: d4-dash 0.9s linear infinite;
+  stroke-dasharray: 14 9;
+}
+.d4-edge.is-lit circle {
+  opacity: 1;
+}
+@keyframes d4-dash {
+  to {
+    stroke-dashoffset: -23;
+  }
+}
+.d4-head {
+  fill: var(--c);
+}
+.d4-legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font: 700 16px var(--font-mono);
+}
+.d4-legend span {
+  border: 3px solid var(--c);
+  border-radius: 999px;
+  padding: 1px 12px;
+  color: var(--c);
+  background: var(--cs);
+}
+.d4-n-items.is-row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-content: flex-start;
+}
+.d4-n-body {
+  padding: 8px 12px;
+  font: 600 19px/1.3 var(--font-sans);
+  color: var(--foreground);
+}
+.d4-spin {
+  display: inline-block;
+  animation: d4-rot 2.4s linear infinite;
+}
+@keyframes d4-rot {
+  to {
+    transform: rotate(360deg);
+  }
+}
