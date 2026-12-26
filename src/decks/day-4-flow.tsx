@@ -164,9 +164,9 @@ export function PipelineFlow() {
     },
     ...PIPE.map<DNode>((p, k) => ({
       id: p.id,
-      x: 270 + k * 245,
+      x: 270 + k * 250,
       y: 60,
-      w: 220,
+      w: 212,
       h: 150,
       tone: p.tone,
       title: p.t,
@@ -502,7 +502,7 @@ interface CFrame {
   cpu: DItem[];
   edges: ("a" | "b" | "c")[];
 }
-const SRC_LINES = ["var total = 0;", "for (i < 1000) {", "  total += i;"];
+const SRC_LINES = ["var total = 0;", "for (var i = 0; i < 1000; i++) {", "  total += i;", "}"];
 type Way = "interp" | "comp" | "jit";
 const WAYS: Record<
   Way,
@@ -541,7 +541,7 @@ const WAYS: Record<
         note: "...and on the next iteration it is translated AGAIN, from scratch. 1000 iterations means 1000 translations: simple but slow for heavy code.",
         src: [2],
         tr: [
-          { text: "translate line 3 (again)", tone: "red" },
+          { text: "translate again", tone: "red" },
           { text: "translation #2", tone: "red" },
         ],
         mc: [],
@@ -565,7 +565,7 @@ const WAYS: Record<
       },
       {
         note: "Everything is translated first. Nothing runs yet: there is a waiting time before the first result.",
-        src: [0, 1, 2],
+        src: [0, 1, 2, 3],
         tr: [{ text: "translating all…", tone: "blue" }],
         mc: [],
         cpu: [{ text: "waiting…", tone: "grey" }],
@@ -604,7 +604,7 @@ const WAYS: Record<
       },
       {
         note: "Instant start: the code is first translated into bytecode and executed by the interpreter.",
-        src: [0, 1, 2],
+        src: [0, 1, 2, 3],
         tr: [{ text: "bytecode + run", tone: "amber" }],
         mc: [],
         cpu: [{ text: "run ▶", tone: "green" }],
@@ -648,13 +648,13 @@ export function CompileViz() {
       id: "src",
       x: 0,
       y: 20,
-      w: 330,
+      w: 410,
       h: 190,
       tone: "grey",
       title: "Your code",
       sub: "JavaScript",
       body: (
-        <div className="d4-n-code">
+        <div className="d4-n-code" style={{ fontSize: 18 }}>
           {SRC_LINES.map((l, n) => (
             <div key={n} className={f.src.includes(n) ? "is-on" : ""}>
               {l}
@@ -665,9 +665,9 @@ export function CompileViz() {
     },
     {
       id: "tr",
-      x: 400,
+      x: 470,
       y: 20,
-      w: 300,
+      w: 270,
       h: 190,
       tone: w.tone,
       title: w.name,
@@ -677,9 +677,9 @@ export function CompileViz() {
     },
     {
       id: "mc",
-      x: 770,
+      x: 800,
       y: 20,
-      w: 240,
+      w: 220,
       h: 190,
       tone: "blue",
       title: "Machine code",
@@ -689,9 +689,9 @@ export function CompileViz() {
     },
     {
       id: "cpu",
-      x: 1070,
+      x: 1080,
       y: 20,
-      w: 190,
+      w: 180,
       h: 190,
       tone: "red",
       title: "CPU",
@@ -931,12 +931,10 @@ export function EngineMap() {
       dim: f === "heap",
       items: (
         [
-          { text: "global code", tone: "ink" },
-          { text: "show()", tone: "red" },
-          { text: "year = 2026", tone: "grey" },
-          { text: "user → #1", tone: "green" },
+          { text: "Global · user → #1", tone: "ink" },
+          { text: "show() · year = 2026", tone: "red" },
         ] as DItem[]
-      ).slice(0, f === "parts" ? 0 : 4),
+      ).slice(0, f === "parts" ? 0 : 2),
       empty: "?",
     },
     {
@@ -1151,12 +1149,25 @@ export function TwoKinds() {
                   <b>Function Execution Context</b>
                   <span>created every time a function is CALLED</span>
                   <span>runs the code INSIDE that function</span>
-                  <span>one call, one context: three calls make three separate contexts</span>
+                  <span>
+                    one call, one context, one after another: each is removed when its function
+                    returns
+                  </span>
                 </div>
-                <div className="d4-minis">
-                  <span className="tone-red">firstFunction()</span>
-                  <span className="tone-red">second()</span>
-                  <span className="tone-amber">GEC</span>
+                <div className="d4-snaps">
+                  {[
+                    ["while firstFunction() runs", "firstFunction()"],
+                    ["after it returns", ""],
+                    ["while second() runs", "second()"],
+                  ].map(([cap, fn]) => (
+                    <figure key={cap}>
+                      <div className="d4-minis">
+                        <span className="tone-amber">GEC</span>
+                        {fn && <span className="tone-red">{fn}</span>}
+                      </div>
+                      <figcaption>{cap}</figcaption>
+                    </figure>
+                  ))}
                 </div>
               </>
             )}
@@ -1254,8 +1265,17 @@ export const RUNTIME: RFrame[] = [
   },
   {
     line: 10,
-    note: "timerCb() runs and prints, then its context is popped.",
+    note: "timerCb() runs and calls console.log, which prints Timer finished.",
     stack: ["timerCb()", "log()"],
+    web: ["click → onClick()"],
+    queue: [],
+    out: ["Mona", "Timer finished"],
+    edge: [],
+  },
+  {
+    line: 10,
+    note: "log() returns, then timerCb() returns: both contexts are popped, one after the other, and the stack is empty again.",
+    stack: [],
     web: ["click → onClick()"],
     queue: [],
     out: ["Mona", "Timer finished"],
@@ -1272,17 +1292,35 @@ export const RUNTIME: RFrame[] = [
   },
   {
     line: 7,
-    note: "Stack empty again, so the event loop pushes onClick(). It calls second(), which gets its own context on top.",
-    stack: ["onClick()", "second()"],
+    note: "Stack empty again, so the event loop pushes onClick() onto the stack.",
+    stack: ["onClick()"],
     web: ["click → onClick()"],
     queue: [],
     out: ["Mona", "Timer finished"],
     edge: ["next", "push"],
   },
   {
+    line: 7,
+    note: "onClick() calls second(), which gets its own context on top.",
+    stack: ["onClick()", "second()"],
+    web: ["click → onClick()"],
+    queue: [],
+    out: ["Mona", "Timer finished"],
+    edge: [],
+  },
+  {
     line: 3,
-    note: "second() prints and everything unwinds. The listener stays registered, ready for the next click.",
+    note: "second() calls console.log, which prints Second Function.",
     stack: ["onClick()", "second()", "log()"],
+    web: ["click → onClick()"],
+    queue: [],
+    out: ["Mona", "Timer finished", "Second Function"],
+    edge: [],
+  },
+  {
+    line: 7,
+    note: "Everything unwinds in reverse order: log(), second(), then onClick() are popped. The stack is empty; the listener stays registered for the next click.",
+    stack: [],
     web: ["click → onClick()"],
     queue: [],
     out: ["Mona", "Timer finished", "Second Function"],

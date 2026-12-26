@@ -93,8 +93,9 @@ export function Diagram({
               viewBox="0 0 10 10"
               refX="9"
               refY="5"
-              markerWidth="7"
-              markerHeight="7"
+              markerUnits="userSpaceOnUse"
+              markerWidth="20"
+              markerHeight="20"
               orient="auto-start-reverse"
             >
               <path d="M0,0 L10,5 L0,10 z" className={`d4-head tone-${t}`} />
@@ -123,7 +124,14 @@ export function Diagram({
               />
               <circle cx={p.x} cy={p.y} r={4} />
               {e.label && (
-                <text x={(p.x + q.x) / 2} y={(p.y + q.y) / 2 - 8} textAnchor="middle">
+                <text
+                  x={(p.x + q.x) / 2}
+                  y={
+                    (p.y + q.y) / 2 +
+                    (e.fromSide === "b" && e.toSide === "b" ? Math.round(k * 0.75 + 26) : -8)
+                  }
+                  textAnchor="middle"
+                >
                   {e.label}
                 </text>
               )}

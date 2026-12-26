@@ -162,7 +162,9 @@ const part = (n: string, id: string, question: string, blurb: string): SlideDefi
 const check = (id: string, kicker: string, key: string): SlideDefinition =>
   slide(id, "Quick check", (p) => (
     <Lesson {...p} kicker={kicker} title="Predict, then check">
-      <Quiz items={QUIZZES[key] ?? []} />
+      <div className="d4-quizwrap">
+        <Quiz items={QUIZZES[key] ?? []} />
+      </div>
     </Lesson>
   ));
 
@@ -411,7 +413,7 @@ export const day4Deck: Deck = {
       "Creation and execution phase",
       "Part 04 · Two phases",
       "Every context is built, then run",
-      <SampleMachine id="phaseDemo" zoom={1.4} />,
+      <SampleMachine id="phaseDemo" zoom={1.3} codeWidth={430} />,
     ),
     lesson(
       "day-4-ec-example",
@@ -619,7 +621,9 @@ export const day4Deck: Deck = {
     ),
     slide("day-4-quiz", "Final quiz", (p) => (
       <Lesson {...p} kicker="Day 05 · Practice" title="Final quiz: predict the output">
-        <Quiz items={QUIZZES["final"] ?? []} />
+        <div className="d4-quizwrap">
+          <Quiz items={QUIZZES["final"] ?? []} />
+        </div>
       </Lesson>
     )),
     slide("day-4-closing", "See you in the classroom", (p) => (
