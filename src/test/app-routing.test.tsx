@@ -16,7 +16,7 @@ describe("App routing", () => {
   });
 });
 
-// Days 3 and 5 use simple URLs; Days 4 and 6 remain individually shared.
+// Days 3, 4 and 5 use simple URLs; Day 6 remains individually shared.
 describe("Individually shared daily links", () => {
   it("Day 3 matches /day-3 and retains its old link for redirection", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
@@ -24,10 +24,10 @@ describe("Individually shared daily links", () => {
     expect(router.matchRoutes("/day-3").at(-1)?.routeId).toBe("/day-3");
     expect(router.matchRoutes("/day-3-5b7415898c8181e43052db2x").at(-1)?.routeId).toBe(rootRouteId);
   });
-  it("Day 4 only matches its unique link", () => {
+  it("Day 4 matches /day-4 and retains its old link for redirection", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes("/day-4-1f3fc5db7eb81d0f4edfbace").at(-1)?.routeId).toBe("/day-4-1f3fc5db7eb81d0f4edfbace");
-    expect(router.matchRoutes("/day-4").at(-1)?.routeId).toBe(rootRouteId);
+    expect(router.matchRoutes("/day-4").at(-1)?.routeId).toBe("/day-4");
     expect(router.matchRoutes("/day-4-1f3fc5db7eb81d0f4edfbacx").at(-1)?.routeId).toBe(rootRouteId);
   });
   it("Day 5 matches /day-5 and retains its old link for redirection", () => {
