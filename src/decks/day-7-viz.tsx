@@ -5,14 +5,23 @@ import { CODES } from "./day-7-codes";
 import { OUT } from "./day-7-out";
 import { CODES8 } from "./day-8-codes";
 import { OUT8 } from "./day-8-out";
+import { CODES9, MODS } from "./day-9-codes";
+import { OUT9 } from "./day-9-out";
 import "./day-7.css";
 
 const PAL = ["var(--c0)", "var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)"];
 export const col = (i: number) => ({ ["--c" as string]: PAL[i % PAL.length] }) as CSSProperties;
 export const at = <T,>(a: readonly T[], i: number): T => a[i] as T;
 
-export const codeOf = (id: string): string => CODES[id] ?? CODES8[id] ?? `// missing sample ${id}`;
-export const outOf = (id: string): string[] => OUT[id] ?? OUT8[id] ?? [];
+const modCode = (id: string): string | undefined => {
+  const m = MODS[id];
+  if (!m) return undefined;
+  const files = Object.entries(m.files).map(([n, c]) => `// ${n}\n${c}`);
+  return [...files, `// main.js\n${m.main}`].join("\n");
+};
+export const codeOf = (id: string): string =>
+  CODES[id] ?? CODES8[id] ?? CODES9[id] ?? modCode(id) ?? `// missing sample ${id}`;
+export const outOf = (id: string): string[] => OUT[id] ?? OUT8[id] ?? OUT9[id] ?? [];
 
 /** Short form of a sample's output used by the quizzes: error messages reduce to their name. */
 export const short = (id: string): string =>
