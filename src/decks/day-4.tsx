@@ -473,11 +473,10 @@ export const day4Deck: Deck = {
             { id: "strict", label: '"use strict"', sample: "thisLostStrict" },
           ]}
           codeWidth={480}
-          zoom={1.3}
+          zoom={1.2}
         />
         <p className="d1-hint">
-          Assumes a classic script in a browser. In an ES module the code is strict automatically,
-          so a plain call has this = undefined.
+          Classic script assumed. In an ES module a plain call has this = undefined.
         </p>
       </div>,
     ),
@@ -546,7 +545,7 @@ export const day4Deck: Deck = {
       "Hoisting and the temporal dead zone",
       "Part 08 · Hoisting",
       "Hoisting is the creation phase at work",
-      <SampleMachine id="hoistMix" zoom={1.2} />,
+      <SampleMachine id="hoistMix" zoom={1.1} />,
     ),
     lesson(
       "day-4-hoist-lab",

@@ -1869,3 +1869,17 @@
   border-radius: 10px;
   padding: 6px 14px;
 }
+
+/* long error messages wrap at word boundaries instead of inside words */
+.d4-machine .d1-term-line,
+.d4-machine .d1-term-body {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.d4-machine.no-heap .d4-sidecol {
+  flex: 0 0 340px;
+  min-width: 340px;
+}
+.d4-machine.no-heap .d4-stackcol {
+  width: 420px;
+}
