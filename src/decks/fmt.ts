@@ -13,9 +13,17 @@ export function fmt(v: unknown, top = true): string {
     return `Map(${m.length}) {${m.map(([k, x]) => `${fmt(k, false)} => ${fmt(x, false)}`).join(", ")}}`;
   }
   if (v && typeof v === "object") {
-    const e = Object.entries(v as Record<string, unknown>);
-    if (e.length === 0) return "{}";
-    return `{${e.map(([k, x]) => `${/^[A-Za-z_$][\w$]*$/.test(k) ? k : `'${k}'`}: ${fmt(x, false)}`).join(", ")}}`;
+    const e: [string, unknown][] = Object.entries(v as Record<string, unknown>);
+    const own = Object.getOwnPropertySymbols(v);
+    const name = (v as { constructor?: { name?: string } }).constructor?.name;
+    const prefix = name && name !== "Object" ? `${name} ` : "";
+    if (e.length === 0 && own.length === 0) return `${prefix}{}`;
+    const parts = e.map(
+      ([k, x]) => `${/^[A-Za-z_$][\w$]*$/.test(k) ? k : `'${k}'`}: ${fmt(x, false)}`,
+    );
+    for (const sy of own)
+      parts.push(`${String(sy)}: ${fmt((v as Record<symbol, unknown>)[sy], false)}`);
+    return `${prefix}{${parts.join(", ")}}`;
   }
   return String(v);
 }
