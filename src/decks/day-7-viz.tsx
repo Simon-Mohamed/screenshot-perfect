@@ -3,14 +3,16 @@ import { Btn, CodeView, Seg, StepBar, Terminal } from "./day-1-ui";
 import { splitOut } from "./day-4-viz";
 import { CODES } from "./day-7-codes";
 import { OUT } from "./day-7-out";
+import { CODES8 } from "./day-8-codes";
+import { OUT8 } from "./day-8-out";
 import "./day-7.css";
 
 const PAL = ["var(--c0)", "var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)"];
-const col = (i: number) => ({ ["--c" as string]: PAL[i % PAL.length] }) as CSSProperties;
-const at = <T,>(a: readonly T[], i: number): T => a[i] as T;
+export const col = (i: number) => ({ ["--c" as string]: PAL[i % PAL.length] }) as CSSProperties;
+export const at = <T,>(a: readonly T[], i: number): T => a[i] as T;
 
-export const codeOf = (id: string): string => CODES[id] ?? `// missing sample ${id}`;
-export const outOf = (id: string): string[] => OUT[id] ?? [];
+export const codeOf = (id: string): string => CODES[id] ?? CODES8[id] ?? `// missing sample ${id}`;
+export const outOf = (id: string): string[] => OUT[id] ?? OUT8[id] ?? [];
 
 /** Short form of a sample's output used by the quizzes: error messages reduce to their name. */
 export const short = (id: string): string =>
@@ -18,10 +20,18 @@ export const short = (id: string): string =>
     .map((l) => l.replace(/^(\w+Error): .*/, "$1"))
     .join(", ");
 
-const sizeFor = (code: string): "md" | "sm" => {
-  const n = code.split("\n").length;
-  return n <= 9 ? "md" : "sm";
+export const sizeFor = (code: string): "md" | "sm" => {
+  const lines = code.split("\n");
+  return lines.length <= 9 && Math.max(...lines.map((l) => l.length)) <= 50 ? "md" : "sm";
 };
+
+/** Wide samples get a wider code column so no line is cut off. */
+export const colsFor = (code: string): { gridTemplateColumns: string } => ({
+  gridTemplateColumns:
+    Math.max(...code.split("\n").map((l) => l.length)) <= 54
+      ? "minmax(0, 1.45fr) minmax(0, 1fr)"
+      : "minmax(0, 2.1fr) minmax(0, 1fr)",
+});
 
 /* ───────────────────────── Lab: predict, run, read ───────────────────────── */
 
@@ -41,7 +51,7 @@ export function Lab({ tabs }: { tabs: readonly LabTab[] }) {
   const { lines, error } = splitOut(ran ? outOf(tab.id) : []);
   const parse = ran && error?.startsWith("SyntaxError");
   return (
-    <div className="d7-lab">
+    <div className="d7-lab" style={colsFor(code)}>
       <div className="d2-col" style={{ gap: 12 }}>
         {tabs.length > 1 && (
           <Seg
@@ -120,7 +130,7 @@ export function Walk({
   const { lines, error } = splitOut(s.out ?? []);
   return (
     <div className="d2-col" style={{ gap: 12, paddingTop: 10 }}>
-      <div className="d7-lab" style={{ paddingTop: 0 }}>
+      <div className="d7-lab" style={{ paddingTop: 0, ...colsFor(code) }}>
         <CodeView code={code} size={sizeFor(code)} active={s.line} />
         <div className="d7-side">
           <div>
