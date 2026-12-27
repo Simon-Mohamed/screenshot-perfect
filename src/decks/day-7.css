@@ -1,0 +1,408 @@
+/* Day 7 · ECMAScript 6. Shares the ITI palette; semantic colours: blue = creation, green = kept/OK, amber = attention, red = error. */
+.d7 {
+  --c0: oklch(0.5 0.15 255);
+  --c1: oklch(0.5 0.14 150);
+  --c2: oklch(0.62 0.16 70);
+  --c3: oklch(0.5 0.17 320);
+  --c4: oklch(0.55 0.12 200);
+  --c5: oklch(0.55 0.2 25);
+}
+.d7-lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 26px;
+  align-items: start;
+  padding-top: 12px;
+}
+.d7-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.d7-note {
+  font: 600 26px/1.4 var(--font-sans);
+  color: var(--ink);
+}
+.d7-note b,
+.d7-note code {
+  font-family: var(--font-mono);
+}
+.d7-note code {
+  background: color-mix(in oklab, var(--ink) 9%, transparent);
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: 0.9em;
+}
+.d7-wait {
+  font: 600 24px/1.4 var(--font-sans);
+  color: color-mix(in oklab, var(--ink) 65%, transparent);
+}
+.d7-row {
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+.d7-lbl {
+  font: 700 18px var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--ink) 62%, transparent);
+  margin-bottom: 6px;
+}
+
+/* variables + heap */
+.d7-vars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.d7-var {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: oklch(1 0 0 / 0.7);
+  border: 2.5px solid color-mix(in oklab, var(--ink) 35%, transparent);
+  border-radius: 12px;
+  padding: 7px 16px;
+  font: 700 26px var(--font-mono);
+  min-height: 56px;
+  animation: d1-pop 0.35s ease both;
+}
+.d7-var small {
+  font: 700 17px var(--font-mono);
+  color: color-mix(in oklab, var(--ink) 60%, transparent);
+  letter-spacing: 0.06em;
+}
+.d7-var.is-frozen {
+  border-style: double;
+  border-width: 5px;
+}
+.d7-ref {
+  background: var(--c);
+  color: oklch(1 0 0);
+  border-radius: 8px;
+  padding: 1px 12px;
+  font: 800 22px var(--font-mono);
+}
+.d7-heap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 3px solid var(--c);
+  border-radius: 12px;
+  padding: 7px 16px;
+  background: color-mix(in oklab, var(--c) 9%, oklch(1 0 0));
+  font: 700 26px var(--font-mono);
+  min-height: 56px;
+  animation: d1-pop 0.35s ease both;
+}
+.d7-heap .d7-ref {
+  flex: none;
+}
+.d7-heap span {
+  overflow-wrap: anywhere;
+}
+.d7-tone-green {
+  border-color: var(--c1);
+}
+.d7-tone-red {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.d7-tone-amber {
+  border-color: var(--c2);
+}
+
+/* pairing */
+.d7-chips {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.d7-chip {
+  position: relative;
+  min-width: 70px;
+  text-align: center;
+  padding: 10px 16px 14px;
+  border: 3px dashed color-mix(in oklab, var(--ink) 40%, transparent);
+  border-radius: 12px;
+  font: 700 26px var(--font-mono);
+  background: oklch(1 0 0 / 0.55);
+  transition: all 0.3s;
+}
+.d7-chip i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  font: 600 15px var(--font-mono);
+  font-style: normal;
+  color: color-mix(in oklab, var(--ink) 55%, transparent);
+}
+.d7-chip.is-link {
+  border-style: solid;
+  border-color: var(--c);
+  background: color-mix(in oklab, var(--c) 14%, oklch(1 0 0));
+}
+.d7-chip.is-now {
+  box-shadow: 0 0 0 5px color-mix(in oklab, var(--c) 35%, transparent);
+  animation: d1-pop 0.35s ease both;
+}
+.d7-chip.is-unused {
+  opacity: 0.55;
+}
+.d7-chip.is-default {
+  border-color: var(--c2);
+  border-style: solid;
+  background: color-mix(in oklab, var(--c2) 14%, oklch(1 0 0));
+}
+.d7-var-chip {
+  border-style: solid;
+  border-color: var(--c);
+  background: color-mix(in oklab, var(--c) 14%, oklch(1 0 0));
+  animation: d1-pop 0.35s ease both;
+}
+.d7-eq {
+  color: color-mix(in oklab, var(--ink) 55%, transparent);
+  padding: 0 6px;
+}
+
+/* tables */
+.d7-table {
+  border-collapse: collapse;
+  font: 700 26px var(--font-mono);
+}
+.d7-table th {
+  font: 700 18px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 6px 18px;
+  color: color-mix(in oklab, var(--ink) 62%, transparent);
+}
+.d7-table td {
+  padding: 7px 18px;
+  border-top: 2px solid color-mix(in oklab, var(--ink) 18%, transparent);
+}
+.d7-table tr.is-diff td:nth-child(2),
+.d7-table tr.is-diff td:nth-child(3) {
+  background: color-mix(in oklab, var(--c2) 16%, transparent);
+}
+.d7-table td.is-bad {
+  color: var(--primary);
+}
+.d7-table td.is-good {
+  color: var(--c1);
+}
+.d7-up td:first-child {
+  color: color-mix(in oklab, var(--ink) 65%, transparent);
+}
+.d7-up td:nth-child(2) {
+  color: var(--c1);
+}
+
+/* array lab */
+.d7-cells {
+  display: flex;
+  gap: 18px;
+}
+.d7-cell {
+  width: 200px;
+  text-align: center;
+  border: 3px solid color-mix(in oklab, var(--ink) 40%, transparent);
+  border-radius: 14px;
+  padding: 8px 0 6px;
+  font: 800 56px var(--font-mono);
+  background: oklch(1 0 0 / 0.7);
+  transition: all 0.25s;
+}
+.d7-cell small {
+  display: block;
+  font: 700 22px var(--font-mono);
+  color: color-mix(in oklab, var(--ink) 55%, transparent);
+}
+.d7-cell em {
+  display: block;
+  font: 800 30px var(--font-mono);
+  font-style: normal;
+  min-height: 42px;
+}
+.d7-cell.is-now {
+  border-color: var(--c0);
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--c0) 30%, transparent);
+}
+.d7-cell.is-yes {
+  border-color: var(--c1);
+  background: color-mix(in oklab, var(--c1) 12%, oklch(1 0 0));
+}
+.d7-cell.is-yes em {
+  color: var(--c1);
+}
+.d7-cell.is-no em {
+  color: color-mix(in oklab, var(--ink) 60%, transparent);
+}
+.d7-cell.is-skip {
+  border-style: dashed;
+  opacity: 0.5;
+}
+.d7-banner {
+  font: 700 40px var(--font-mono);
+  padding: 10px 20px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--ink-foreground);
+  width: fit-content;
+}
+.d7-ret {
+  font: 700 40px var(--font-mono);
+}
+.d7-ret b {
+  color: var(--c1);
+}
+
+/* nested arrays */
+.d7-nest {
+  display: inline-flex;
+  gap: 14px;
+  align-items: center;
+  border: 4px solid var(--c);
+  border-radius: 16px;
+  padding: 10px 16px;
+  background: color-mix(in oklab, var(--c) 9%, oklch(1 0 0));
+  font: 800 48px var(--font-mono);
+}
+.d7-nest > span {
+  padding: 0 4px;
+}
+
+/* this */
+.d7-world {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.d7-obj {
+  border: 4px solid color-mix(in oklab, var(--ink) 35%, transparent);
+  border-radius: 16px;
+  padding: 12px 18px 14px;
+  background: oklch(1 0 0 / 0.6);
+  font: 700 26px/1.5 var(--font-mono);
+  transition: all 0.3s;
+}
+.d7-obj h4 {
+  font: 800 20px var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 0 0 4px;
+}
+.d7-obj.is-this {
+  border-color: var(--primary);
+  background: color-mix(in oklab, var(--primary) 9%, oklch(1 0 0));
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--primary) 25%, transparent);
+}
+.d7-this {
+  display: inline-block;
+  background: var(--primary);
+  color: oklch(1 0 0);
+  padding: 2px 14px;
+  border-radius: 8px;
+  font: 800 22px var(--font-mono);
+  margin-left: 12px;
+}
+
+/* scope */
+.d7-sbox {
+  border: 4px solid color-mix(in oklab, var(--ink) 38%, transparent);
+  border-radius: 16px;
+  padding: 10px 16px 14px;
+  background: oklch(1 0 0 / 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: all 0.3s;
+}
+.d7-sbox > h4 {
+  font: 800 20px var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 0;
+  color: color-mix(in oklab, var(--ink) 70%, transparent);
+}
+.d7-sbox.is-see {
+  border-color: var(--c1);
+  background: color-mix(in oklab, var(--c1) 10%, oklch(1 0 0));
+}
+.d7-sbox.is-blind {
+  border-style: dashed;
+  border-color: var(--primary);
+}
+.d7-svars {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.d7-sv {
+  font: 700 26px var(--font-mono);
+  padding: 4px 14px;
+  border-radius: 10px;
+  border: 3px solid color-mix(in oklab, var(--ink) 40%, transparent);
+  background: oklch(1 0 0 / 0.8);
+  cursor: pointer;
+}
+.d7-sv.is-on {
+  background: var(--ink);
+  color: var(--ink-foreground);
+  border-color: var(--ink);
+}
+.d7-sv small {
+  font: 700 17px var(--font-mono);
+  opacity: 0.7;
+  margin-left: 8px;
+}
+.d7-verdict {
+  font: 700 26px/1.35 var(--font-sans);
+}
+
+/* chain */
+.d7-chain {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+}
+.d7-link {
+  border: 3.5px solid color-mix(in oklab, var(--ink) 40%, transparent);
+  border-radius: 14px;
+  padding: 10px 18px;
+  font: 700 26px/1.4 var(--font-mono);
+  background: oklch(1 0 0 / 0.7);
+  min-width: 250px;
+  animation: d1-pop 0.35s ease both;
+}
+.d7-link small {
+  display: block;
+  font: 700 17px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--ink) 58%, transparent);
+}
+.d7-link.is-good {
+  border-color: var(--c1);
+  background: color-mix(in oklab, var(--c1) 11%, oklch(1 0 0));
+}
+.d7-link.is-bad {
+  border-color: var(--primary);
+  background: color-mix(in oklab, var(--primary) 9%, oklch(1 0 0));
+  color: var(--primary);
+}
+.d7-link.is-skip {
+  border-style: dashed;
+  opacity: 0.5;
+}
+.d7-arrow {
+  align-self: center;
+  font: 800 34px var(--font-mono);
+  padding: 0 14px;
+  color: color-mix(in oklab, var(--ink) 55%, transparent);
+}

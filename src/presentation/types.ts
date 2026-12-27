@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-export type DayNumber = 1 | 2 | 3 | 4 | 5 | 6;
+export type DayNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 export interface SlideProps { day: DayNumber; number: number; total: number }
 export interface SlideDefinition { id: string; title: string; component: ComponentType<SlideProps> }
 /** `displayDay` only changes the day number people read; `day` stays the identity (IDs, routes). */

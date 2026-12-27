@@ -19,6 +19,9 @@ import { Route as Day41f3fc5db7eb81d0f4edfbaceRouteImport } from './routes/day-4
 import { Route as Day5RouteImport } from './routes/day-5'
 import { Route as Day5A32c46a0eb01ab6d12931240RouteImport } from './routes/day-5-a32c46a0eb01ab6d12931240'
 import { Route as Day6Efdbae0d11d8699be1fba45aRouteImport } from './routes/day-6-efdbae0d11d8699be1fba45a'
+import { Route as Day7RouteImport } from './routes/day-7'
+import { Route as Day8RouteImport } from './routes/day-8'
+import { Route as Day9RouteImport } from './routes/day-9'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -74,6 +77,21 @@ const Day6Efdbae0d11d8699be1fba45aRoute =
     path: '/day-6-efdbae0d11d8699be1fba45a',
     getParentRoute: () => rootRouteImport,
   } as any)
+const Day7Route = Day7RouteImport.update({
+  id: '/day-7',
+  path: '/day-7',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Day8Route = Day8RouteImport.update({
+  id: '/day-8',
+  path: '/day-8',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Day9Route = Day9RouteImport.update({
+  id: '/day-9',
+  path: '/day-9',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -86,6 +104,9 @@ export interface FileRoutesByFullPath {
   '/day-5': typeof Day5Route
   '/day-5-a32c46a0eb01ab6d12931240': typeof Day5A32c46a0eb01ab6d12931240Route
   '/day-6-efdbae0d11d8699be1fba45a': typeof Day6Efdbae0d11d8699be1fba45aRoute
+  '/day-7': typeof Day7Route
+  '/day-8': typeof Day8Route
+  '/day-9': typeof Day9Route
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -98,6 +119,9 @@ export interface FileRoutesByTo {
   '/day-5': typeof Day5Route
   '/day-5-a32c46a0eb01ab6d12931240': typeof Day5A32c46a0eb01ab6d12931240Route
   '/day-6-efdbae0d11d8699be1fba45a': typeof Day6Efdbae0d11d8699be1fba45aRoute
+  '/day-7': typeof Day7Route
+  '/day-8': typeof Day8Route
+  '/day-9': typeof Day9Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -111,6 +135,9 @@ export interface FileRoutesById {
   '/day-5': typeof Day5Route
   '/day-5-a32c46a0eb01ab6d12931240': typeof Day5A32c46a0eb01ab6d12931240Route
   '/day-6-efdbae0d11d8699be1fba45a': typeof Day6Efdbae0d11d8699be1fba45aRoute
+  '/day-7': typeof Day7Route
+  '/day-8': typeof Day8Route
+  '/day-9': typeof Day9Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -125,6 +152,9 @@ export interface FileRouteTypes {
     | '/day-5'
     | '/day-5-a32c46a0eb01ab6d12931240'
     | '/day-6-efdbae0d11d8699be1fba45a'
+    | '/day-7'
+    | '/day-8'
+    | '/day-9'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -137,6 +167,9 @@ export interface FileRouteTypes {
     | '/day-5'
     | '/day-5-a32c46a0eb01ab6d12931240'
     | '/day-6-efdbae0d11d8699be1fba45a'
+    | '/day-7'
+    | '/day-8'
+    | '/day-9'
   id:
     | '__root__'
     | '/'
@@ -149,6 +182,9 @@ export interface FileRouteTypes {
     | '/day-5'
     | '/day-5-a32c46a0eb01ab6d12931240'
     | '/day-6-efdbae0d11d8699be1fba45a'
+    | '/day-7'
+    | '/day-8'
+    | '/day-9'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -162,6 +198,9 @@ export interface RootRouteChildren {
   Day5Route: typeof Day5Route
   Day5A32c46a0eb01ab6d12931240Route: typeof Day5A32c46a0eb01ab6d12931240Route
   Day6Efdbae0d11d8699be1fba45aRoute: typeof Day6Efdbae0d11d8699be1fba45aRoute
+  Day7Route: typeof Day7Route
+  Day8Route: typeof Day8Route
+  Day9Route: typeof Day9Route
 }
 
 declare module '@tanstack/react-router' {
@@ -236,6 +275,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Day6Efdbae0d11d8699be1fba45aRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/day-7': {
+      id: '/day-7'
+      path: '/day-7'
+      fullPath: '/day-7'
+      preLoaderRoute: typeof Day7RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/day-8': {
+      id: '/day-8'
+      path: '/day-8'
+      fullPath: '/day-8'
+      preLoaderRoute: typeof Day8RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/day-9': {
+      id: '/day-9'
+      path: '/day-9'
+      fullPath: '/day-9'
+      preLoaderRoute: typeof Day9RouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -250,6 +310,9 @@ const rootRouteChildren: RootRouteChildren = {
   Day5Route: Day5Route,
   Day5A32c46a0eb01ab6d12931240Route: Day5A32c46a0eb01ab6d12931240Route,
   Day6Efdbae0d11d8699be1fba45aRoute: Day6Efdbae0d11d8699be1fba45aRoute,
+  Day7Route: Day7Route,
+  Day8Route: Day8Route,
+  Day9Route: Day9Route,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -49,3 +49,13 @@ describe("Individually shared daily links", () => {
     });
   }
 });
+
+describe("ES6 days", () => {
+  for (const day of [7, 8, 9]) {
+    it(`Day ${day} matches /day-${day} only`, () => {
+      const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+      expect(router.matchRoutes(`/day-${day}`).at(-1)?.routeId).toBe(`/day-${day}`);
+      expect(router.matchRoutes(`/day-${day}x`).at(-1)?.routeId).toBe(rootRouteId);
+    });
+  }
+});

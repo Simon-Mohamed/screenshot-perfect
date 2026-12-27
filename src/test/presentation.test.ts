@@ -6,7 +6,10 @@ import { day3Deck } from '../decks/day-3';
 import { day4Deck } from '../decks/day-4';
 import { day5Deck } from '../decks/day-5';
 import { day6Deck } from '../decks/day-6';
-const decks = [day1Deck, day2Deck, day3Deck, day4Deck, day5Deck, day6Deck];
+import { day7Deck } from '../decks/day-7';
+import { day8Deck } from '../decks/day-8';
+import { day9Deck } from '../decks/day-9';
+const decks = [day1Deck, day2Deck, day3Deck, day4Deck, day5Deck, day6Deck, day7Deck];
 describe('Independent daily decks', () => {
   for (const deck of decks) {
     it(`Day ${deck.day} starts at its own first slide and clamps navigation`, () => {
@@ -45,5 +48,16 @@ describe('course sequence', () => {
     expect(day5Deck.slides[0]?.id).toBe('day-5-welcome');
     expect(day4Deck.displayDay).toBe(5);
     expect(day4Deck.slides[0]?.id).toBe('day-4-welcome');
+  });
+});
+
+describe('ES6 days (Day 7-9) foundation', () => {
+  it('are independent decks that accept only their own slide IDs and add no shared bounds', () => {
+    for (const [deck, day] of [[day7Deck, 7], [day8Deck, 8], [day9Deck, 9]] as const) {
+      expect(deck.day).toBe(day);
+      expect(deck.displayDay).toBeUndefined();
+      expect(deck.slides.every(s => s.id.startsWith(`day-${day}-`))).toBe(true);
+    }
+    expect(decks.every(d => d.slides.length > 0)).toBe(true);
   });
 });
