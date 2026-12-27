@@ -1813,3 +1813,59 @@
 .d4-machine .k-dim {
   font-size: calc(18px / var(--mz, 1));
 }
+
+/* ───── Task 4: colour semantics ─────
+   ink/grey = structure · red = running now / errors · blue = creation, setup
+   green = kept or passed on · amber = temporary attention (lookups, undefined) */
+.c-undef {
+  background: hsl(215 70% 42%);
+}
+.c-tdz {
+  background: #fff;
+  color: hsl(215 70% 36%);
+  box-shadow: inset 0 0 0 3px hsl(215 70% 42%);
+}
+.c-fn {
+  background: hsl(215 75% 28%);
+}
+.r-undef {
+  background: hsl(38 100% 72%);
+  color: var(--ink);
+}
+.r-err {
+  background: var(--primary);
+}
+.d4-var.st-tdz {
+  background: oklch(0.94 0.04 250);
+}
+.d4-var.st-tdz b {
+  color: hsl(215 70% 36%);
+}
+.d4-ec.is-global:not(.ph-creation) {
+  background: #5a5552;
+  color: #fff;
+  border-color: var(--ink);
+}
+.d4-ec.is-global:not(.ph-creation) .d4-ec-head {
+  color: #fff;
+}
+
+.d4-browser.is-on {
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--primary) 55%, transparent);
+}
+.d4-hm-grid {
+  grid-template-columns: 1.4fr 1.1fr 1.25fr;
+}
+.d4-hm-chip {
+  white-space: nowrap;
+  font-size: 18px;
+  padding: 8px 6px;
+}
+.d4-minis em {
+  color: var(--muted-foreground);
+  font: 500 20px var(--font-sans);
+  font-style: normal;
+  border: 3px dashed var(--muted-foreground);
+  border-radius: 10px;
+  padding: 6px 14px;
+}

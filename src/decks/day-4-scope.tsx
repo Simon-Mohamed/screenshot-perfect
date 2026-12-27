@@ -560,8 +560,10 @@ export function HoistMatrix() {
               >
                 <code>{r.label}</code>
                 <span className={`d4-hm-chip c-${r.tone}`}>{r.creation}</span>
-                <span className={`d4-hm-chip ${res.endsWith("Error") ? "r-err" : "r-ok"}`}>
-                  {res}
+                <span
+                  className={`d4-hm-chip ${res.endsWith("Error") ? "r-err" : res === "undefined" ? "r-undef" : "r-ok"}`}
+                >
+                  {res.endsWith("Error") ? `✖ ${res}` : res}
                 </span>
               </div>
             );
