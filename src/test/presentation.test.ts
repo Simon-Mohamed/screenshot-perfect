@@ -9,7 +9,7 @@ import { day6Deck } from '../decks/day-6';
 import { day7Deck } from '../decks/day-7';
 import { day8Deck } from '../decks/day-8';
 import { day9Deck } from '../decks/day-9';
-const decks = [day1Deck, day2Deck, day3Deck, day4Deck, day5Deck, day6Deck, day7Deck];
+const decks = [day1Deck, day2Deck, day3Deck, day4Deck, day5Deck, day6Deck, day7Deck, day8Deck];
 describe('Independent daily decks', () => {
   for (const deck of decks) {
     it(`Day ${deck.day} starts at its own first slide and clamps navigation`, () => {

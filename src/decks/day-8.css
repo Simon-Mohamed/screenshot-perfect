@@ -1,0 +1,124 @@
+/* Day 8 · extra pieces on top of day-7.css (same palette and semantics). */
+.d8-panels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.d8-panel {
+  border: 3px solid color-mix(in oklab, var(--ink) 38%, transparent);
+  border-radius: 14px;
+  padding: 8px 12px 12px;
+  min-height: 150px;
+  background: oklch(1 0 0 / 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.d8-panel h4 {
+  margin: 0;
+  font: 800 18px var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--ink) 65%, transparent);
+}
+.d8-stack {
+  flex-direction: column-reverse;
+  justify-content: flex-start;
+}
+.d8-item {
+  font: 700 22px var(--font-mono);
+  padding: 4px 12px;
+  border-radius: 9px;
+  border: 3px solid var(--c, var(--ink));
+  background: color-mix(in oklab, var(--c, var(--ink)) 12%, oklch(1 0 0));
+  animation: d1-pop 0.3s ease both;
+}
+.d8-state {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+.d8-st {
+  font: 800 30px var(--font-mono);
+  padding: 10px 24px;
+  border-radius: 14px;
+  border: 4px dashed color-mix(in oklab, var(--ink) 35%, transparent);
+  color: color-mix(in oklab, var(--ink) 55%, transparent);
+  transition: all 0.3s;
+}
+.d8-st.is-on {
+  border-style: solid;
+  color: var(--ink);
+  background: oklch(1 0 0 / 0.8);
+}
+.d8-st.is-pending.is-on {
+  border-color: var(--c2);
+  color: var(--c2);
+}
+.d8-st.is-ok.is-on {
+  border-color: var(--c1);
+  color: var(--c1);
+}
+.d8-st.is-err.is-on {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.d8-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.d8-crow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+.d8-crow .d7-link {
+  min-width: 0;
+  padding: 6px 16px;
+  font-size: 24px;
+}
+.d8-stat {
+  font: 700 24px var(--font-mono);
+}
+.d8-stat.is-ran {
+  color: var(--c1);
+}
+.d8-stat.is-threw {
+  color: var(--primary);
+}
+.d8-stat.is-skip {
+  color: color-mix(in oklab, var(--ink) 55%, transparent);
+}
+.d8-conv {
+  display: flex;
+  gap: 18px;
+  align-items: stretch;
+}
+.d8-box {
+  flex: 1;
+  min-width: 0;
+  border: 4px solid color-mix(in oklab, var(--ink) 35%, transparent);
+  border-radius: 14px;
+  padding: 8px 14px 12px;
+  background: oklch(1 0 0 / 0.55);
+  font: 700 22px/1.4 var(--font-mono);
+  overflow-wrap: anywhere;
+  transition: all 0.3s;
+}
+.d8-box h4 {
+  margin: 0 0 4px;
+  font: 800 18px var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--ink) 62%, transparent);
+}
+.d8-box.is-from {
+  border-color: var(--c0);
+  background: color-mix(in oklab, var(--c0) 9%, oklch(1 0 0));
+}
+.d8-box.is-to {
+  border-color: var(--c1);
+  background: color-mix(in oklab, var(--c1) 11%, oklch(1 0 0));
+}

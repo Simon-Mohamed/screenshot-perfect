@@ -225,12 +225,12 @@ export const QUIZZES: Record<string, QuizItem[]> = {
   ],
 };
 
-const part = (n: string, id: string, title: string, blurb: string): SlideDefinition =>
+export const part = (n: string, id: string, title: string, blurb: string): SlideDefinition =>
   slide(id, `Part ${n}`, (p) => (
     <PartOpener {...p} part={n} title={title} blurb={blurb} topics={[]} />
   ));
 
-const lesson = (
+export const lesson = (
   id: string,
   title: string,
   kicker: string,
@@ -287,7 +287,7 @@ function FeatureTable() {
   );
 }
 
-function SimpleTable({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
+export function SimpleTable({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return (
     <table className="d7-table" style={{ width: "100%", marginTop: 10 }}>
       <thead>
