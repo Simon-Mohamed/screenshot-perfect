@@ -114,7 +114,7 @@ const PIPE = [
     t: "Compilation",
     sub: "AST → bytecode",
     packet: "bytecode",
-    tone: "amber" as const,
+    tone: "blue" as const,
     note: "The tree is translated into low-level instructions the engine can run (just in time, while the program starts).",
   },
   {
@@ -506,12 +506,12 @@ const SRC_LINES = ["var total = 0;", "for (var i = 0; i < 1000; i++) {", "  tota
 type Way = "interp" | "comp" | "jit";
 const WAYS: Record<
   Way,
-  { label: string; name: string; tone: "amber" | "blue" | "green"; frames: CFrame[] }
+  { label: string; name: string; tone: "ink" | "blue" | "green"; frames: CFrame[] }
 > = {
   interp: {
     label: "Interpreter",
     name: "INTERPRETER",
-    tone: "amber",
+    tone: "ink",
     frames: [
       {
         note: "An interpreter reads the program one statement at a time and runs each one immediately.",
@@ -912,7 +912,7 @@ export function EngineMap() {
       y: 45,
       w: 330,
       h: 80,
-      tone: "amber",
+      tone: "blue",
       title: "Interpreter + compiler",
       sub: "AST → bytecode → machine code",
       lit: f === "parts",
@@ -1040,13 +1040,13 @@ export function WhereRuns() {
             y: 40,
             w: 330,
             h: 240,
-            tone: "amber" as const,
+            tone: "blue" as const,
             title: "Execution Context",
             sub: "where this code runs",
             items: [
-              { text: "variables", tone: "amber" as const },
-              { text: "functions", tone: "amber" as const },
-              { text: "this", tone: "amber" as const },
+              { text: "variables", tone: "blue" as const },
+              { text: "functions", tone: "blue" as const },
+              { text: "this", tone: "blue" as const },
             ],
             lit: i === 1,
           } satisfies DNode,
@@ -1068,10 +1068,10 @@ export function WhereRuns() {
             items:
               i >= 3
                 ? [
-                    { text: "Global context", tone: "amber" as const },
+                    { text: "Global context", tone: "grey" as const },
                     { text: "hi() context", tone: "red" as const },
                   ]
-                : [{ text: "Global context", tone: "amber" as const }],
+                : [{ text: "Global context", tone: "grey" as const }],
           } satisfies DNode,
         ]
       : []),
@@ -1133,14 +1133,30 @@ export function TwoKinds() {
           <div className="d2-col d2-grow" key={k} style={{ gap: 12 }}>
             {k === "g" ? (
               <>
-                <div className="d4-kind tone-amber">
+                <div className="d4-kind tone-grey">
                   <b>Global Execution Context</b>
                   <span>created once, when the script starts</span>
                   <span>runs the TOP-LEVEL code: everything outside any function</span>
                   <span>stays at the bottom of the stack until the program ends</span>
                 </div>
-                <div className="d4-minis">
-                  <span className="tone-amber">GEC</span>
+                <div className="d4-snaps">
+                  {[
+                    ["script starts", ["GEC"]],
+                    ["a function is called", ["GEC", "a function"]],
+                    ["script ends", []],
+                  ].map(([cap, st]) => (
+                    <figure key={cap as string}>
+                      <div className="d4-minis">
+                        {(st as string[]).map((x, n) => (
+                          <span key={x} className={n === 0 ? "tone-grey" : "tone-red"}>
+                            {x}
+                          </span>
+                        ))}
+                        {(st as string[]).length === 0 && <em>stack empty</em>}
+                      </div>
+                      <figcaption>{cap}</figcaption>
+                    </figure>
+                  ))}
                 </div>
               </>
             ) : (
@@ -1162,7 +1178,7 @@ export function TwoKinds() {
                   ].map(([cap, fn]) => (
                     <figure key={cap}>
                       <div className="d4-minis">
-                        <span className="tone-amber">GEC</span>
+                        <span className="tone-grey">GEC</span>
                         {fn && <span className="tone-red">{fn}</span>}
                       </div>
                       <figcaption>{cap}</figcaption>
