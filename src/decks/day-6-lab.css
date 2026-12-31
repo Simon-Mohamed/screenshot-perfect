@@ -1,0 +1,7 @@
+/* Day 6 Practice Lab: the Day 3 / Day 5 lab shell, with a shorter editor and output pane. */
+.d6l-task .d5l-edit {
+  max-height: 232px;
+}
+.d6l-task .d5l-stack > * {
+  height: 156px;
+}
