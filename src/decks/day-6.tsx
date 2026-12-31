@@ -1,6 +1,7 @@
 import type { Deck } from "../presentation/types";
 import { slidesA } from "./day-6-slides-a";
 import { slidesB } from "./day-6-slides-b";
+import { ajaxLabSlides } from "./day-6-lab";
 import { slidesC } from "./day-6-slides-c";
 
 /**
@@ -11,5 +12,12 @@ import { slidesC } from "./day-6-slides-c";
 export const day6Deck: Deck = {
   day: 6,
   title: "JavaScript · Day 6",
-  slides: [...slidesA, ...slidesB, ...slidesC],
+  slides: (() => {
+    const all = [...slidesA, ...slidesB, ...slidesC];
+    // the Practice Lab sits after the recap and before the closing slide
+    const end = all.findIndex((s) => s.id === "day-6-closing");
+    return end < 0
+      ? [...all, ...ajaxLabSlides]
+      : [...all.slice(0, end), ...ajaxLabSlides, ...all.slice(end)];
+  })(),
 };
