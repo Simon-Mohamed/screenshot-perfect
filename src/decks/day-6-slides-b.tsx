@@ -207,8 +207,8 @@ export const slidesB: SlideDefinition[] = [
 
   slide("day-6-onload", "onload", (p) => (
     <Lesson {...p} kicker={K4} title="onload is the shorter way">
-      <div className="ls-cols" style={side("1.1fr 1fr")}>
-        <Live6 id="xhr-parse" size="sm" />
+      <div className="ls-cols" style={side("minmax(0, 1.15fr) minmax(0, 1fr)")}>
+        <Live6 id="xhr-parse" size="sm" xs wrap />
         <Table
           cols="1fr 1fr"
           head={["onreadystatechange", "onload"]}
@@ -238,8 +238,8 @@ export const slidesB: SlideDefinition[] = [
 
   slide("day-6-row-template", "Build one row", (p) => (
     <Lesson {...p} kicker={K4} title="What happens for each post">
-      <div className="ls-cols" style={side("1.1fr 1fr")}>
-        <Live6 id="row-template" size="md" wrap />
+      <div className="ls-cols" style={side("minmax(0, 1.55fr) minmax(0, 1fr)")}>
+        <Live6 id="row-template" size="sm" xs wrap />
         <Steps
           items={[
             <>
