@@ -18,6 +18,7 @@ import { Route as Day4RouteImport } from './routes/day-4'
 import { Route as Day41f3fc5db7eb81d0f4edfbaceRouteImport } from './routes/day-4-1f3fc5db7eb81d0f4edfbace'
 import { Route as Day5RouteImport } from './routes/day-5'
 import { Route as Day5A32c46a0eb01ab6d12931240RouteImport } from './routes/day-5-a32c46a0eb01ab6d12931240'
+import { Route as Day6RouteImport } from './routes/day-6'
 import { Route as Day6Efdbae0d11d8699be1fba45aRouteImport } from './routes/day-6-efdbae0d11d8699be1fba45a'
 import { Route as Day7RouteImport } from './routes/day-7'
 import { Route as Day8RouteImport } from './routes/day-8'
@@ -71,6 +72,11 @@ const Day5A32c46a0eb01ab6d12931240Route =
     path: '/day-5-a32c46a0eb01ab6d12931240',
     getParentRoute: () => rootRouteImport,
   } as any)
+const Day6Route = Day6RouteImport.update({
+  id: '/day-6',
+  path: '/day-6',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Day6Efdbae0d11d8699be1fba45aRoute =
   Day6Efdbae0d11d8699be1fba45aRouteImport.update({
     id: '/day-6-efdbae0d11d8699be1fba45a',
@@ -103,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/day-4-1f3fc5db7eb81d0f4edfbace': typeof Day41f3fc5db7eb81d0f4edfbaceRoute
   '/day-5': typeof Day5Route
   '/day-5-a32c46a0eb01ab6d12931240': typeof Day5A32c46a0eb01ab6d12931240Route
+  '/day-6': typeof Day6Route
   '/day-6-efdbae0d11d8699be1fba45a': typeof Day6Efdbae0d11d8699be1fba45aRoute
   '/day-7': typeof Day7Route
   '/day-8': typeof Day8Route
@@ -118,6 +125,7 @@ export interface FileRoutesByTo {
   '/day-4-1f3fc5db7eb81d0f4edfbace': typeof Day41f3fc5db7eb81d0f4edfbaceRoute
   '/day-5': typeof Day5Route
   '/day-5-a32c46a0eb01ab6d12931240': typeof Day5A32c46a0eb01ab6d12931240Route
+  '/day-6': typeof Day6Route
   '/day-6-efdbae0d11d8699be1fba45a': typeof Day6Efdbae0d11d8699be1fba45aRoute
   '/day-7': typeof Day7Route
   '/day-8': typeof Day8Route
@@ -134,6 +142,7 @@ export interface FileRoutesById {
   '/day-4-1f3fc5db7eb81d0f4edfbace': typeof Day41f3fc5db7eb81d0f4edfbaceRoute
   '/day-5': typeof Day5Route
   '/day-5-a32c46a0eb01ab6d12931240': typeof Day5A32c46a0eb01ab6d12931240Route
+  '/day-6': typeof Day6Route
   '/day-6-efdbae0d11d8699be1fba45a': typeof Day6Efdbae0d11d8699be1fba45aRoute
   '/day-7': typeof Day7Route
   '/day-8': typeof Day8Route
@@ -151,6 +160,7 @@ export interface FileRouteTypes {
     | '/day-4-1f3fc5db7eb81d0f4edfbace'
     | '/day-5'
     | '/day-5-a32c46a0eb01ab6d12931240'
+    | '/day-6'
     | '/day-6-efdbae0d11d8699be1fba45a'
     | '/day-7'
     | '/day-8'
@@ -166,6 +176,7 @@ export interface FileRouteTypes {
     | '/day-4-1f3fc5db7eb81d0f4edfbace'
     | '/day-5'
     | '/day-5-a32c46a0eb01ab6d12931240'
+    | '/day-6'
     | '/day-6-efdbae0d11d8699be1fba45a'
     | '/day-7'
     | '/day-8'
@@ -181,6 +192,7 @@ export interface FileRouteTypes {
     | '/day-4-1f3fc5db7eb81d0f4edfbace'
     | '/day-5'
     | '/day-5-a32c46a0eb01ab6d12931240'
+    | '/day-6'
     | '/day-6-efdbae0d11d8699be1fba45a'
     | '/day-7'
     | '/day-8'
@@ -197,6 +209,7 @@ export interface RootRouteChildren {
   Day41f3fc5db7eb81d0f4edfbaceRoute: typeof Day41f3fc5db7eb81d0f4edfbaceRoute
   Day5Route: typeof Day5Route
   Day5A32c46a0eb01ab6d12931240Route: typeof Day5A32c46a0eb01ab6d12931240Route
+  Day6Route: typeof Day6Route
   Day6Efdbae0d11d8699be1fba45aRoute: typeof Day6Efdbae0d11d8699be1fba45aRoute
   Day7Route: typeof Day7Route
   Day8Route: typeof Day8Route
@@ -268,6 +281,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Day5A32c46a0eb01ab6d12931240RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/day-6': {
+      id: '/day-6'
+      path: '/day-6'
+      fullPath: '/day-6'
+      preLoaderRoute: typeof Day6RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/day-6-efdbae0d11d8699be1fba45a': {
       id: '/day-6-efdbae0d11d8699be1fba45a'
       path: '/day-6-efdbae0d11d8699be1fba45a'
@@ -309,6 +329,7 @@ const rootRouteChildren: RootRouteChildren = {
   Day41f3fc5db7eb81d0f4edfbaceRoute: Day41f3fc5db7eb81d0f4edfbaceRoute,
   Day5Route: Day5Route,
   Day5A32c46a0eb01ab6d12931240Route: Day5A32c46a0eb01ab6d12931240Route,
+  Day6Route: Day6Route,
   Day6Efdbae0d11d8699be1fba45aRoute: Day6Efdbae0d11d8699be1fba45aRoute,
   Day7Route: Day7Route,
   Day8Route: Day8Route,
